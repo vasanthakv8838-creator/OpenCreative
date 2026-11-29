@@ -543,6 +543,11 @@
       window.OpenCreativeSheets.evaluateCell(0,2) === "#DIV/0!" &&
       window.OpenCreativeSheets.evaluateCell(0,3) === "#DIV/0!",
       "Formula division-by-zero errors and referenced/range errors propagate as #DIV/0!.");
+    window.OpenCreativeSheets.setWorkbook([{name:"Lazy IF checks",cells:[["=IF(TRUE,7,1/0)","=IF(FALSE,1/0,9)","=IF(1/0,7,9)"]],styles:{}}]);
+    assert(window.OpenCreativeSheets.evaluateCell(0,0) === 7 &&
+      window.OpenCreativeSheets.evaluateCell(0,1) === 9 &&
+      window.OpenCreativeSheets.evaluateCell(0,2) === "#DIV/0!",
+      "IF evaluates only the selected branch while propagating errors from its condition.");
     window.OpenCreativeSheets.setWorkbook(originalWorkbook);
     assert(window.OpenCreativeSheets.formatNumber(46200, "date").includes("2026") &&
       window.OpenCreativeSheets.formatNumber(0.5, "time").includes("12:00") &&
