@@ -45,7 +45,7 @@ const tokenize = source => {
   return out;
 };
 const parseFormula = (source,stack) => {
-  const t=tokenize(source);let p=0;
+  let t=tokenize(source),p=0;
   const peek=()=>t[p], take=()=>t[p++];
   const accept=v=>peek()&&peek().value===v?(p++,true):false;
   const expect=v=>{if(!accept(v))throw Error("Expected "+v);};
@@ -63,9 +63,25 @@ const parseFormula = (source,stack) => {
     if(token.type==="name"){
       if(token.value==="TRUE")return true;if(token.value==="FALSE")return false;
       if(!accept("("))throw Error("Unknown name");
+      const fn=token.value;
+      if(fn==="IF"){
+        const ranges=[];let start=p,depth=0,cursor=p;
+        for(;cursor<t.length;cursor++){
+          const value=t[cursor].value;
+          if(value==="(")depth++;
+          else if(value===")"){if(depth===0){ranges.push(t.slice(start,cursor));break;}depth--;}
+          else if(value===","&&depth===0){ranges.push(t.slice(start,cursor));start=cursor+1;}
+        }
+        if(cursor>=t.length)throw Error("Unclosed IF arguments");
+        p=cursor+1;
+        if(ranges.length<2||ranges.length>3)throw Error("IF requires two or three arguments");
+        const condition=evaluateTokens(ranges[0]);
+        if(isFormulaError(condition))return condition;
+        const branch=condition?ranges[1]:ranges[2];
+        return branch&&branch.length?evaluateTokens(branch):false;
+      }
       const args=[];if(!accept(")")){do{args.push(expression())}while(accept(","));expect(")");}
       const flat=args.flat(Infinity), formulaError=flat.find(isFormulaError);if(formulaError)return formulaError;const nums=flat.filter(v=>typeof v==="number"&&Number.isFinite(v));
-      const fn=token.value;
       switch(fn){
         case"SUM":return nums.reduce((a,b)=>a+b,0);
         case"AVERAGE":return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:0;
@@ -97,6 +113,11 @@ const parseFormula = (source,stack) => {
   const product=()=>{let a=power();while(peek()&&["*","/","%"].includes(peek().value)){const op=take().value,b=power();if(isFormulaError(a))return a;if(isFormulaError(b))return b;a=numeric(a);const rhs=numeric(b);if(isFormulaError(a))return a;if(isFormulaError(rhs))return rhs;if((op==="/"||op==="%")&&rhs===0)return "#DIV/0!";const result=op==="*"?a*rhs:op==="/"?a/rhs:a%rhs;if(!Number.isFinite(result))return "#NUM!";a=result;}return a;};
   const sum=()=>{let a=product();while(peek()&&["+","-"].includes(peek().value)){const op=take().value,b=product();if(isFormulaError(a))return a;if(isFormulaError(b))return b;a=numeric(a);const rhs=numeric(b);if(isFormulaError(a))return a;if(isFormulaError(rhs))return rhs;const result=op==="+"?a+rhs:a-rhs;if(!Number.isFinite(result))return "#NUM!";a=result;}return a;};
   const expression=()=>{let a=sum();while(peek()&&[">","<",">=","<=","=","==","<>","!="].includes(peek().value)){const op=take().value;a=compare(a,op,sum());}return a;};
+  const evaluateTokens=tokens=>{
+    const previousTokens=t,previousPosition=p;
+    try{t=tokens;p=0;const value=expression();if(p!==t.length)throw Error("Unexpected token");return value;}
+    finally{t=previousTokens;p=previousPosition;}
+  };
   const result=expression();if(p!==t.length)throw Error("Unexpected token");return result;
 };
 val = (r,c,stack=[]) => cellValue(r,c,stack);
