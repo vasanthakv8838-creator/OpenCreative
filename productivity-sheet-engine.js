@@ -101,7 +101,7 @@ const parseFormula = (source,stack) => {
         case"LEN":return String(args[0]??"").length;
         case"UPPER":return String(args[0]??"").toUpperCase();
         case"LOWER":return String(args[0]??"").toLowerCase();
-        default:throw Error("Unsupported function");
+        default:return "#NAME?";
       }
     }
     if(token.value==="("){const v=expression();expect(")");return v;}
