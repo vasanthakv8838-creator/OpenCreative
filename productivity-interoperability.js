@@ -548,6 +548,11 @@
       window.OpenCreativeSheets.evaluateCell(0,1) === 9 &&
       window.OpenCreativeSheets.evaluateCell(0,2) === "#DIV/0!",
       "IF evaluates only the selected branch while propagating errors from its condition.");
+    window.OpenCreativeSheets.setWorkbook([{name:"Unknown function checks",cells:[["=NOT_A_FUNCTION(1)","=NOT_A_FUNCTION(1)+2","=IF(TRUE,5,NOT_A_FUNCTION(1))"]],styles:{}}]);
+    assert(window.OpenCreativeSheets.evaluateCell(0,0) === "#NAME?" &&
+      window.OpenCreativeSheets.evaluateCell(0,1) === "#NAME?" &&
+      window.OpenCreativeSheets.evaluateCell(0,2) === 5,
+      "Unknown function names return #NAME?, propagate through arithmetic, and remain isolated in an unselected IF branch.");
     window.OpenCreativeSheets.setWorkbook(originalWorkbook);
     assert(window.OpenCreativeSheets.formatNumber(46200, "date").includes("2026") &&
       window.OpenCreativeSheets.formatNumber(0.5, "time").includes("12:00") &&
