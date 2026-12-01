@@ -33,6 +33,8 @@ const tokenize = source => {
   while(i<source.length){
     if(/\s/.test(source[i])){i++;continue;}
     const rest=source.slice(i);
+    const errorToken=rest.match(/^#(?:DIV\/0!|VALUE!|REF!|NAME\\?|NUM!|N\/A|CYCLE|ERROR)/i);
+    if(errorToken){out.push({type:"error",value:errorToken[0].toUpperCase()});i+=errorToken[0].length;continue;}
     const m=rest.match(/^(?:(\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|("(?:[^"]|"")*")|(\$?[A-Z]{1,3}\$?[1-9]\d*)|([A-Za-z_][A-Za-z0-9_]*)|(<=|>=|<>|!=|==|[+\-*\/^%(),:<>]))/);
     if(!m)throw Error("Unexpected character");
     const raw=m[0]; let type="op",value=raw;
@@ -55,7 +57,7 @@ const parseFormula = (source,stack) => {
   const compare=(a,op,b)=>{if(isFormulaError(a))return a;if(isFormulaError(b))return b;const x=typeof a==="number"?a:String(a).toLowerCase(),y=typeof b==="number"?b:String(b).toLowerCase();switch(op){case"=":case"==":return x===y;case"<>":case"!=":return x!==y;case">":return x>y;case"<":return x<y;case">=":return x>=y;case"<=":return x<=y;}};
   const primary=()=>{
     const token=take();if(!token)throw Error("Missing value");
-    if(token.type==="number"||token.type==="string")return token.value;
+    if(token.type==="number"||token.type==="string"||token.type==="error")return token.value;
     if(token.type==="ref"){
       if(accept(":")){const end=take();if(!end||end.type!=="ref")throw Error("Bad range");const a=parseRef(token.value),b=parseRef(end.value),values=[];for(let r=Math.min(a.r,b.r);r<=Math.max(a.r,b.r);r++)for(let c=Math.min(a.c,b.c);c<=Math.max(a.c,b.c);c++)values.push(cellValue(r,c,stack));return values;}
       return refVal(token.value);
