@@ -637,8 +637,8 @@
     window.OpenCreativeSheets.setWorkbook(formulaOriginalWorkbook);
     formulaResults.forEach(({expected,actual},index)=>assert(actual===expected,"Formula numeric/error handling case "+(index+1)+" returns "+expected+"."));
     const errorLiteralWorkbook = window.OpenCreativeSheets.getWorkbook();
-    window.OpenCreativeSheets.setWorkbook([{name:"Error literals",cells:[["=#REF!+1","=#VALUE!","=#DIV/0!"]],styles:{}}]);
-    assert(window.OpenCreativeSheets.evaluateCell(0,0)==="#REF!" && window.OpenCreativeSheets.evaluateCell(0,1)==="#VALUE!" && window.OpenCreativeSheets.evaluateCell(0,2)==="#DIV/0!","Formula parser recognizes and propagates literal spreadsheet error tokens.");
+    window.OpenCreativeSheets.setWorkbook([{name:"Error literals",cells:[["=#REF!+1","=#VALUE!","=#DIV/0!","=#NAME?","=#NUM!","=#N/A"]],styles:{}}]);
+    assert(window.OpenCreativeSheets.evaluateCell(0,0)==="#REF!" && window.OpenCreativeSheets.evaluateCell(0,1)==="#VALUE!" && window.OpenCreativeSheets.evaluateCell(0,2)==="#DIV/0!" && window.OpenCreativeSheets.evaluateCell(0,3)==="#NAME?" && window.OpenCreativeSheets.evaluateCell(0,4)==="#NUM!" && window.OpenCreativeSheets.evaluateCell(0,5)==="#N/A","Formula parser recognizes and propagates literal #REF!, #VALUE!, #DIV/0!, #NAME?, #NUM! and #N/A tokens.");
     window.OpenCreativeSheets.setWorkbook(errorLiteralWorkbook);
     const sampleHtml = '<h1>Regression heading</h1><p><strong>Bold text</strong> and <em>italic text</em>.</p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>Apples</td><td>3</td></tr></tbody></table>';
     const docx = await buildDocxBlob(sampleHtml);
