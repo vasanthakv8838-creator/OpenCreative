@@ -33,7 +33,7 @@ const tokenize = source => {
   while(i<source.length){
     if(/\s/.test(source[i])){i++;continue;}
     const rest=source.slice(i);
-    const errorToken=rest.match(/^#(?:DIV\/0!|VALUE!|REF!|NAME\\?|NUM!|N\/A|CYCLE|ERROR)/i);
+    const errorToken=rest.match(/^#(?:DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A|CYCLE|ERROR)/i);
     if(errorToken){out.push({type:"error",value:errorToken[0].toUpperCase()});i+=errorToken[0].length;continue;}
     const m=rest.match(/^(?:(\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|("(?:[^"]|"")*")|(\$?[A-Z]{1,3}\$?[1-9]\d*)|([A-Za-z_][A-Za-z0-9_]*)|(<=|>=|<>|!=|==|[+\-*\/^%(),:<>]))/);
     if(!m)throw Error("Unexpected character");
