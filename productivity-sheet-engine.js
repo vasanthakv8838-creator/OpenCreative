@@ -20,13 +20,13 @@ const syncSheet = () => {
 };
 syncSheet();
 const colLetters = n => {let out="";for(n++;n;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;return out;};
-const parseRef = ref => {const m=/^([A-Z]+)([1-9]\d*)$/i.exec(ref);if(!m)throw Error("Bad reference");let c=0;for(const ch of m[1].toUpperCase())c=c*26+ch.charCodeAt(0)-64;return {r:Number(m[2])-1,c:c-1};};
+const parseRef = ref => {const m=/^([A-Z]+)([1-9]\d*)$/i.exec(ref);if(!m)throw Error("#REF!");let c=0;for(const ch of m[1].toUpperCase())c=c*26+ch.charCodeAt(0)-64;const r=Number(m[2])-1;if(!Number.isSafeInteger(r)||r<0||r>=1048576||c<1||c>16384)throw Error("#REF!");return {r,c:c-1};};
 const rawAt = (r,c) => String(activeSheet().cells[r]?.[c] ?? "");
 const isFormulaError = value => typeof value==="string" && /^#(?:DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A|CYCLE|ERROR)$/.test(value);
 const cellValue = (r,c,stack=[]) => {
   const raw=rawAt(r,c); if(!raw.startsWith("=")) return raw.trim()!=="" && Number.isFinite(Number(raw)) ? Number(raw) : raw;
   const key=r+":"+c; if(stack.includes(key))return "#CYCLE";
-  try{return parseFormula(raw.slice(1),[...stack,key]);}catch{return "#ERROR";}
+  try{return parseFormula(raw.slice(1),[...stack,key]);}catch(error){return error&&error.message==="#REF!"?"#REF!":"#ERROR";}
 };
 const tokenize = source => {
   const out=[]; let i=0;
