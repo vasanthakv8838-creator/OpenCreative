@@ -59,7 +59,7 @@ const parseFormula = (source,stack) => {
     const token=take();if(!token)throw Error("Missing value");
     if(token.type==="number"||token.type==="string"||token.type==="error")return token.value;
     if(token.type==="ref"){
-      if(accept(":")){const end=take();if(!end||end.type!=="ref")throw Error("Bad range");const a=parseRef(token.value),b=parseRef(end.value),values=[];for(let r=Math.min(a.r,b.r);r<=Math.max(a.r,b.r);r++)for(let c=Math.min(a.c,b.c);c<=Math.max(a.c,b.c);c++)values.push(cellValue(r,c,stack));return values;}
+      if(accept(":")){const end=take();if(!end||end.type!=="ref")throw Error("Bad range");const a=parseRef(token.value),b=parseRef(end.value),rowStart=Math.min(a.r,b.r),rowEnd=Math.max(a.r,b.r),colStart=Math.min(a.c,b.c),colEnd=Math.max(a.c,b.c),rangeSize=(rowEnd-rowStart+1)*(colEnd-colStart+1);if(rangeSize>10000)return "#NUM!";const values=[];for(let r=rowStart;r<=rowEnd;r++)for(let c=colStart;c<=colEnd;c++)values.push(cellValue(r,c,stack));return values;}
       return refVal(token.value);
     }
     if(token.type==="name"){
