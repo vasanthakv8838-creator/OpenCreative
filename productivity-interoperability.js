@@ -639,6 +639,10 @@
     const errorLiteralWorkbook = window.OpenCreativeSheets.getWorkbook();
     window.OpenCreativeSheets.setWorkbook([{name:"Error literals",cells:[["=#REF!+1","=#VALUE!","=#DIV/0!","=#NAME?","=#NUM!","=#N/A","=XFE1","=A1048577"]],styles:{}}]);
     assert(window.OpenCreativeSheets.evaluateCell(0,0)==="#REF!" && window.OpenCreativeSheets.evaluateCell(0,1)==="#VALUE!" && window.OpenCreativeSheets.evaluateCell(0,2)==="#DIV/0!" && window.OpenCreativeSheets.evaluateCell(0,3)==="#NAME?" && window.OpenCreativeSheets.evaluateCell(0,4)==="#NUM!" && window.OpenCreativeSheets.evaluateCell(0,5)==="#N/A" && window.OpenCreativeSheets.evaluateCell(0,6)==="#REF!" && window.OpenCreativeSheets.evaluateCell(0,7)==="#REF!","Formula parser recognizes error literals and rejects references beyond Excel grid limits (XFD1048576).");
+    const rangeLimitWorkbook = window.OpenCreativeSheets.getWorkbook();
+    window.OpenCreativeSheets.setWorkbook([{name:"Range limits",cells:[["=SUM(A1:A10000)","=SUM(A1:A10001)","=SUM(A1:XFD1048576)"]],styles:{}}]);
+    assert(window.OpenCreativeSheets.evaluateCell(0,0)===0 && window.OpenCreativeSheets.evaluateCell(0,1)==="#NUM!" && window.OpenCreativeSheets.evaluateCell(0,2)==="#NUM!","Formula range evaluation safely handles up to 10,000 cells and rejects larger ranges before allocating or iterating.");
+    window.OpenCreativeSheets.setWorkbook(rangeLimitWorkbook);
     window.OpenCreativeSheets.setWorkbook(errorLiteralWorkbook);
     const sampleHtml = '<h1>Regression heading</h1><p><strong>Bold text</strong> and <em>italic text</em>.</p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>Apples</td><td>3</td></tr></tbody></table>';
     const docx = await buildDocxBlob(sampleHtml);
