@@ -643,6 +643,10 @@
     window.OpenCreativeSheets.setWorkbook([{name:"Range limits",cells:[["=SUM(A1:A10000)","=SUM(A1:A10001)","=SUM(A1:XFD1048576)"]],styles:{}}]);
     assert(window.OpenCreativeSheets.evaluateCell(0,0)===0 && window.OpenCreativeSheets.evaluateCell(0,1)==="#NUM!" && window.OpenCreativeSheets.evaluateCell(0,2)==="#NUM!","Formula range evaluation safely handles up to 10,000 cells and rejects larger ranges before allocating or iterating.");
     window.OpenCreativeSheets.setWorkbook(rangeLimitWorkbook);
+    const cycleWorkbook = window.OpenCreativeSheets.getWorkbook();
+    window.OpenCreativeSheets.setWorkbook([{name:"Circular references",cells:[["=B1+1","=A1+1","=A1"]],styles:{}}]);
+    assert(window.OpenCreativeSheets.evaluateCell(0,0)==="#CYCLE" && window.OpenCreativeSheets.evaluateCell(0,1)==="#CYCLE" && window.OpenCreativeSheets.evaluateCell(0,2)==="#CYCLE","Direct, indirect and dependent circular references return #CYCLE without unbounded recursion.");
+    window.OpenCreativeSheets.setWorkbook(cycleWorkbook);
     window.OpenCreativeSheets.setWorkbook(errorLiteralWorkbook);
     const sampleHtml = '<h1>Regression heading</h1><p><strong>Bold text</strong> and <em>italic text</em>.</p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>Apples</td><td>3</td></tr></tbody></table>';
     const docx = await buildDocxBlob(sampleHtml);
