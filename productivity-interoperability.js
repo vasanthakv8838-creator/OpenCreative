@@ -642,6 +642,10 @@
     const rangeLimitWorkbook = window.OpenCreativeSheets.getWorkbook();
     window.OpenCreativeSheets.setWorkbook([{name:"Range limits",cells:[["=SUM(A1:A10000)","=SUM(A1:A10001)","=SUM(A1:XFD1048576)"]],styles:{}}]);
     assert(window.OpenCreativeSheets.evaluateCell(0,0)===0 && window.OpenCreativeSheets.evaluateCell(0,1)==="#NUM!" && window.OpenCreativeSheets.evaluateCell(0,2)==="#NUM!","Formula range evaluation safely handles up to 10,000 cells and rejects larger ranges before allocating or iterating.");
+    window.OpenCreativeSheets.setWorkbook([{name:"Lazy range aggregates",cells:[["=SUM(A2:A10001)","=AVERAGE(A2:A10001)","=MIN(A2:A10001)","=MAX(A2:A10001)","=COUNT(A2:A10001)","=COUNTA(A2:A10001)"],["1"],["2"],["3"]]}]);
+    assert(window.OpenCreativeSheets.evaluateCell(0,0)===6 && window.OpenCreativeSheets.evaluateCell(0,1)===2 && window.OpenCreativeSheets.evaluateCell(0,2)===1 && window.OpenCreativeSheets.evaluateCell(0,3)===3 && window.OpenCreativeSheets.evaluateCell(0,4)===3 && window.OpenCreativeSheets.evaluateCell(0,5)===3,"Range aggregates stream values without allocating a range-sized array and preserve SUM, AVERAGE, MIN, MAX, COUNT and COUNTA results.");
+    window.OpenCreativeSheets.setWorkbook([{name:"Lazy range errors",cells:[["=SUM(A2:A3)"],["4"],["#DIV/0!"]]}]);
+    assert(window.OpenCreativeSheets.evaluateCell(0,0)==="#DIV/0!","Streaming range aggregates propagate cell errors.");
     window.OpenCreativeSheets.setWorkbook(rangeLimitWorkbook);
     const cycleWorkbook = window.OpenCreativeSheets.getWorkbook();
     window.OpenCreativeSheets.setWorkbook([{name:"Circular references",cells:[["=B1+1","=A1+1","=A1"]],styles:{}}]);
