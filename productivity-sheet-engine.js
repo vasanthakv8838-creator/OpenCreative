@@ -59,7 +59,7 @@ const parseFormula = (source,stack) => {
     const token=take();if(!token)throw Error("Missing value");
     if(token.type==="number"||token.type==="string"||token.type==="error")return token.value;
     if(token.type==="ref"){
-      if(accept(":")){const end=take();if(!end||end.type!=="ref")throw Error("Bad range");const a=parseRef(token.value),b=parseRef(end.value),rowStart=Math.min(a.r,b.r),rowEnd=Math.max(a.r,b.r),colStart=Math.min(a.c,b.c),colEnd=Math.max(a.c,b.c),rangeSize=(rowEnd-rowStart+1)*(colEnd-colStart+1);if(rangeSize>10000)return "#NUM!";const values=[];for(let r=rowStart;r<=rowEnd;r++)for(let c=colStart;c<=colEnd;c++)values.push(cellValue(r,c,stack));return values;}
+      if(accept(":")){const end=take();if(!end||end.type!=="ref")throw Error("Bad range");const a=parseRef(token.value),b=parseRef(end.value),rowStart=Math.min(a.r,b.r),rowEnd=Math.max(a.r,b.r),colStart=Math.min(a.c,b.c),colEnd=Math.max(a.c,b.c),rangeSize=(rowEnd-rowStart+1)*(colEnd-colStart+1);if(rangeSize>10000)return "#NUM!";return {__range:true,*[Symbol.iterator](){for(let r=rowStart;r<=rowEnd;r++)for(let c=colStart;c<=colEnd;c++)yield cellValue(r,c,stack);}};}
       return refVal(token.value);
     }
     if(token.type==="name"){
@@ -83,14 +83,11 @@ const parseFormula = (source,stack) => {
         return branch&&branch.length?evaluateTokens(branch):false;
       }
       const args=[];if(!accept(")")){do{args.push(expression())}while(accept(","));expect(")");}
-      const flat=args.flat(Infinity), formulaError=flat.find(isFormulaError);if(formulaError)return formulaError;const nums=flat.filter(v=>typeof v==="number"&&Number.isFinite(v));
+      const aggregate=["SUM","AVERAGE","MIN","MAX","COUNT","COUNTA"].includes(fn);
+      if(aggregate){let count=0,total=0,min=Infinity,max=-Infinity,nonEmpty=0;const visit=value=>{if(value&&value.__range){for(const item of value)visit(item);return;}if(Array.isArray(value)){for(const item of value)visit(item);return;}if(isFormulaError(value))return value;if(value!==""&&value!==null&&value!==undefined)nonEmpty++;if(typeof value==="number"&&Number.isFinite(value)){count++;total+=value;if(value<min)min=value;if(value>max)max=value;}return null;};for(const arg of args){const error=visit(arg);if(error)return error;}switch(fn){case"SUM":return total;case"AVERAGE":return count?total/count:0;case"MIN":return count?min:0;case"MAX":return count?max:0;case"COUNT":return count;case"COUNTA":return nonEmpty;}}
+      const flattenValues=value=>value&&value.__range?[...value]:Array.isArray(value)?value.flat(Infinity):[value];
+      const flat=args.flatMap(flattenValues), formulaError=flat.find(isFormulaError);if(formulaError)return formulaError;const nums=flat.filter(v=>typeof v==="number"&&Number.isFinite(v));
       switch(fn){
-        case"SUM":return nums.reduce((a,b)=>a+b,0);
-        case"AVERAGE":return nums.length?nums.reduce((a,b)=>a+b,0)/nums.length:0;
-        case"MIN":return nums.length?Math.min(...nums):0;
-        case"MAX":return nums.length?Math.max(...nums):0;
-        case"COUNT":return nums.length;
-        case"COUNTA":return flat.filter(v=>v!==""&&v!==null&&v!==undefined).length;
         case"IF":return args[0]?args[1]:args[2]??false;
         case"AND":return flat.every(Boolean);
         case"OR":return flat.some(Boolean);
