@@ -295,6 +295,10 @@
   };
   const importDocx = async (file) => {
     try {
+      if (!window.confirm("Importing this DOCX will replace the document currently open in Writer. Export or copy your current work first if you want to keep it. Continue?")) {
+        docStatus("DOCX import cancelled; current document kept");
+        return;
+      }
       checkFileSize(file, MAX_DOCX_BYTES, "DOCX file");
       const result = await convertDocxBuffer(await file.arrayBuffer());
       const clean = result.html;
@@ -479,6 +483,10 @@
   };
   const importXlsx = async (file, apply = true) => {
     try {
+      if (apply && !window.confirm("Importing this XLSX will replace the workbook currently open in Sheets. Export a backup first if you want to keep it. Continue?")) {
+        status("XLSX import cancelled; current workbook kept");
+        return null;
+      }
       checkFileSize(file, MAX_XLSX_BYTES, "XLSX file");
       const buffer = await file.arrayBuffer();
       await inspectOfficeArchive(buffer, "xlsx");
