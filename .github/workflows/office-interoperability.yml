@@ -1,4 +1,4 @@
-name: Office interoperability
+name: Creative Canvas and Office regression
 
 on:
   push:
@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   chromium-regression:
-    name: DOCX and XLSX browser regression
+    name: Creative Canvas and Office browser regression
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
