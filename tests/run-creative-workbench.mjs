@@ -32,7 +32,7 @@ try {
   page.once("dialog", dialog => dialog.accept("Creative Canvas test title"));
   await page.getByRole("button", { name: "＋ Text" }).click();
   assert.equal(await page.locator("#layers .layer").count(), 2, "text layer should be created");
-  await page.locator("#imageBrightness").fill("125");
+  await page.locator("#imageBrightness").evaluate(el => { el.value = "125"; el.dispatchEvent(new Event("input", { bubbles: true })); });
   await page.getByRole("button", { name: "Moodboard" }).click();
   await page.getByRole("button", { name: "＋ Add note" }).click();
   assert.equal(await page.locator("#boardCards .board-card").count(), 1, "moodboard note should be created");
