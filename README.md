@@ -167,3 +167,12 @@ The Productivity Workspace includes a progressive web app (PWA) manifest and a s
 ### Mobile and keyboard access
 
 The Productivity Workspace uses a compact horizontal workspace navigation on narrow screens, larger touch targets for key controls, visible keyboard focus, a skip-to-workspace link and reduced-motion preferences. Use **Ctrl+S** (or **Command+S** on macOS/iPad keyboards) to request an immediate local save; automatic saving remains enabled. Layout and installation behavior vary by browser, and iPhone Safari should be tested on the target device before relying on it for critical work.
+
+
+## 3D Scene Studio
+
+Open `scene-studio.html` from the home page to use the local-first WebGL Scene Studio. It provides a real-time 3D viewport with cube, sphere and ground-plane primitives; orbit/perspective camera controls; front, side and top views; editable object position, rotation and scale; per-object material colors and roughness; visibility, duplicate/delete, grid and lighting controls; background and ambient-light settings; validated portable `.ocscene` JSON import/export; and PNG viewport export. Scene imports are limited to 5 MB and 200 objects. This is a scene-blockout/composition tool, not a full mesh modeller, character rigging system, physically based renderer or AI image/video generator. It uses native WebGL with no third-party runtime dependency and is included in the offline app shell. WebGL availability and performance depend on the browser and device.
+
+## Competitive direction
+
+OpenCreative is being developed as an integrated, local-first creative workspace. The current implementation now includes layered 2D editing and a separate real-time 3D scene blockout tool alongside its existing productivity and portal apps. AI generation, full multitrack video/audio editing, professional vector path editing, advanced 3D modelling and realtime collaboration remain future work; they are not represented as implemented features.
