@@ -139,3 +139,11 @@ Open `portal.html` for an independent Yahoo-inspired dashboard with news discove
 ### Installable offline workspace
 
 The Productivity Workspace includes a progressive web app (PWA) manifest and a same-origin service worker. When served from HTTPS or localhost, supported browsers can offer installation and cache the workspace shell for repeat/offline launches. The service worker uses a versioned cache, refreshes navigation requests from the network with a cached fallback, and caches successful same-origin static assets. Third-party Office libraries are loaded from public CDNs on demand and are not guaranteed offline; DOCX/XLSX import/export therefore still requires those libraries to be available at least once and may be unavailable offline. Browser support for installation and iOS home-screen behavior varies. Local workspace data remains in browser storage and is not uploaded or synchronized.
+
+
+### Backup integrity and recovery
+
+- Workspace backups are exported as versioned JSON envelopes with an export timestamp and app identifier; the importer also accepts the earlier plain JSON backup format.
+- Imports enforce a 20 MB file limit and validate the required Writer, task, notes, calendar, forms and spreadsheet sections before changing current data. Worksheet collections and cell dimensions are bounded to reduce accidental memory exhaustion from malformed files.
+- Before a confirmed restore/import, OpenCreative stores the current valid workspace as a browser-local recovery snapshot. The **Recover previous** control can restore that snapshot after confirmation. Recovery snapshots are stored in this browser only; clearing site data or storage pressure may remove them.
+- Importing replaces the current workspace only after validation and explicit confirmation. This is not a substitute for exporting independent backups to another safe location.
