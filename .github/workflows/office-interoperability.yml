@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     paths:
+      - "studio-pro.html"
+      - "tests/studio-pro.test.mjs"
+      - "tests/run-studio-pro.mjs"
       - "creative-workbench.html"
       - "productivity.html"
       - "productivity-sheet-engine.js"
@@ -13,6 +16,9 @@ on:
       - ".github/workflows/office-interoperability.yml"
   pull_request:
     paths:
+      - "studio-pro.html"
+      - "tests/studio-pro.test.mjs"
+      - "tests/run-studio-pro.mjs"
       - "creative-workbench.html"
       - "productivity.html"
       - "productivity-backup.js"
@@ -40,11 +46,13 @@ jobs:
       - name: Check workspace and Creative Canvas syntax and unit tests
         run: |
           node --check productivity-backup.js
-          node --test tests/productivity-backup.test.mjs tests/creative-workbench.test.mjs
+          node --test tests/productivity-backup.test.mjs tests/creative-workbench.test.mjs tests/studio-pro.test.mjs
       - name: Install Playwright
         run: npm install --no-save --no-package-lock playwright@1.56.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Run Studio Pro browser smoke test
+        run: node tests/run-studio-pro.mjs
       - name: Run Creative Canvas browser smoke test
         run: node tests/run-creative-workbench.mjs
       - name: Run Office regression tests

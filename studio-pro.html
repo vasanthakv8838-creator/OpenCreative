@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131d"><title>OpenCreative Studio Pro</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e16;--panel:#151c2b;--line:#303b52;--text:#f3f5ff;--muted:#aab5cb;--accent:#a99aff;--mint:#63dfc5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}button,input,select{font:inherit}button{background:#222d43;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 11px;cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:var(--accent);color:#17132a;border:0;font-weight:750}input,select{background:#0d1422;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px;max-width:100%}a{color:var(--mint)}:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:#111827f2;border-bottom:1px solid var(--line);padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-weight:850;font-size:18px}.brand span{color:var(--accent)}.actions,.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.shell{max-width:1600px;margin:auto;padding:14px}.intro{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted)}.layout{display:grid;grid-template-columns:230px minmax(0,1fr) 245px;gap:10px;margin-top:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px;min-width:0}.panel h2,.panel h3{margin:0 0 9px}.field{display:grid;gap:4px;margin:8px 0}.field label{font-size:12px;color:var(--muted)}.toolbar{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:12px}.toolbar button{white-space:nowrap}.stage{background:#080b12;border:1px solid var(--line);border-radius:12px;min-height:420px;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}.stage canvas{max-width:100%;height:auto;background:white;box-shadow:0 5px 25px #0008;touch-action:none}.layers{display:grid;gap:6px;max-height:48vh;overflow:auto}.layer{display:flex;align-items:center;gap:5px;padding:7px;border:1px solid var(--line);border-radius:8px;background:#101827}.layer.active{border-color:var(--accent);background:#292342}.layer button{padding:4px 7px}.layer .name{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.status{min-height:22px;color:var(--mint);font-size:12px}.hint{font-size:12px;color:var(--muted)}.hidden{display:none!important}
+@media(max-width:1050px){.layout{grid-template-columns:200px minmax(0,1fr)}.right{grid-column:1/-1}.layers{max-height:170px}}
+@media(max-width:650px){.shell{padding:8px}.layout{grid-template-columns:1fr}.left{order:2}.center{order:1}.right{order:3}.stage{min-height:270px;padding:5px}.toolbar{overflow-x:auto;flex-wrap:nowrap}.toolbar button{min-height:42px}.actions{overflow-x:auto;max-width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand">✦ Open<span>Creative</span> Studio Pro</div><div class="actions"><a href="index.html">← Studio home</a><button id="newDoc">New</button><button id="openDoc">Open project</button><input id="projectInput" type="file" accept=".json,application/json" class="hidden"><button id="saveDoc">Save project</button><button id="undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="export" class="primary">Export image</button></div></header>
+<main class="shell">
+<div class="intro"><div><div class="hint">LOCAL-FIRST · NON-DESTRUCTIVE LAYERS · NO ACCOUNT REQUIRED</div><h1 style="margin:3px 0">Creative Studio Pro</h1><p class="muted" style="margin:0">A practical layered image editor with drawing, shapes, text, filters, history and portable projects. Your work stays in this browser until you export it.</p></div><span id="saveState" class="hint">Ready</span></div>
+<div class="toolbar" aria-label="Editor tools">
+<label class="hint">Tool <select id="tool"><option value="select">Select / move</option><option value="brush">Brush</option><option value="eraser">Eraser</option><option value="line">Line</option><option value="rect">Rectangle</option><option value="ellipse">Ellipse</option><option value="text">Text</option></select></label>
+<label class="hint">Color <input id="color" type="color" value="#29245f"></label><label class="hint">Size <input id="size" type="range" min="1" max="100" value="8"></label>
+<button id="addImage">＋ Image layer</button><input id="imageInput" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden">
+<button id="addText">＋ Text layer</button><button id="addShape">＋ Shape layer</button><button id="deleteLayer">Delete layer</button><button id="fit">Fit</button>
+</div>
+<div class="layout">
+<aside class="panel left"><h3>Canvas & adjustments</h3>
+<div class="field"><label for="width">Width</label><input id="width" type="number" min="64" max="4096" value="1200"></div><div class="field"><label for="height">Height</label><input id="height" type="number" min="64" max="4096" value="800"></div><button id="resize">Resize canvas</button>
+<hr style="border-color:var(--line);margin:12px 0">
+<div class="field"><label for="opacity">Layer opacity</label><input id="opacity" type="range" min="0" max="100" value="100"></div>
+<div class="field"><label for="blend">Blend mode</label><select id="blend"><option value="source-over">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="darken">Darken</option><option value="lighten">Lighten</option></select></div>
+<div class="field"><label for="brightness">Brightness</label><input id="brightness" type="range" min="0" max="200" value="100"></div>
+<div class="field"><label for="contrast">Contrast</label><input id="contrast" type="range" min="0" max="200" value="100"></div>
+<div class="field"><label for="saturation">Saturation</label><input id="saturation" type="range" min="0" max="200" value="100"></div>
+<div class="field"><label for="blur">Blur</label><input id="blur" type="range" min="0" max="20" value="0"></div>
+<div class="field"><label for="background">Canvas background</label><input id="background" type="color" value="#ffffff"></div>
+<button id="applyFilters">Apply filters to active layer</button><p class="hint">Filters are applied to a copy of the active layer. Undo restores the previous state. Use PNG for transparency.</p>
+</aside>
+<section class="center"><div class="stage"><canvas id="canvas" width="1200" height="800" aria-label="Creative image editing canvas"></canvas></div><p id="status" class="status" role="status" aria-live="polite">Add an image, paint, or create a shape to begin.</p></section>
+<aside class="panel right"><h3>Layers</h3><div id="layers" class="layers"></div><div class="toolbar"><button id="up">Move up ↑</button><button id="down">Move down ↓</button><button id="visibility">Show / hide</button></div><div class="field"><label for="layerName">Layer name</label><input id="layerName" maxlength="80"></div><p class="hint">Top layers render above lower layers. Select a layer to edit it. Double-click a text layer to edit its text.</p></aside>
+</div>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+const MAX_FILE=15*1024*1024,MAX_PROJECT=40*1024*1024,MAX_HISTORY=30;
+let doc={version:1,width:1200,height:800,background:'#ffffff',layers:[]},selected=null,history=[],future=[],gesture=null,autosaveTimer=0,imageCache=new Map();
+const uid=()=> 'layer-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),active=()=>doc.layers.find(x=>x.id===selected);
+const say=t=>$('status').textContent=t;
+const dataUrl=canvas=>canvas.toDataURL('image/png');
+function layerCanvas(w=doc.width,h=doc.height){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function newLayer(name,type='paint'){const c=layerCanvas(),id=uid(),layer={id,name,type,visible:true,opacity:1,blend:'source-over',data:dataUrl(c)};imageCache.set(id,c);return layer}
+function decodeLayer(l){if(imageCache.has(l.id))return imageCache.get(l.id);const c=layerCanvas();imageCache.set(l.id,c);if(l.data){const im=new Image();im.onload=()=>{c.getContext('2d').clearRect(0,0,c.width,c.height);c.getContext('2d').drawImage(im,0,0);draw()};im.onerror=()=>say('A project layer could not be decoded');im.src=l.data}return c}
+function snapshot(){return JSON.stringify({version:1,width:doc.width,height:doc.height,background:doc.background,layers:doc.layers.map(l=>({...l}))})}
+function checkpoint(){history.push(snapshot());if(history.length>MAX_HISTORY)history.shift();future=[];updateHistory()}
+function updateHistory(){$('undo').disabled=!history.length;$('redo').disabled=!future.length}
+function persist(){clearTimeout(autosaveTimer);autosaveTimer=setTimeout(()=>{try{localStorage.setItem('opencreative-studio-pro',snapshot());$('saveState').textContent='Saved on this device'}catch{$('saveState').textContent='Storage full — export your project'}},250)}
+function loadState(raw){const p=typeof raw==='string'?JSON.parse(raw):raw;if(!p||p.version!==1||!Number.isInteger(p.width)||!Number.isInteger(p.height)||p.width<64||p.height<64||p.width>4096||p.height>4096||!Array.isArray(p.layers)||p.layers.length>100)throw Error('Invalid or unsupported project');for(const l of p.layers){if(typeof l.name!=='string'||typeof l.data!=='string'||!/^data:image\/png;base64,/i.test(l.data)||typeof l.visible!=='boolean'||!Number.isFinite(l.opacity))throw Error('Invalid layer data');}doc={version:1,width:p.width,height:p.height,background:/^#[0-9a-f]{6}$/i.test(p.background)?p.background:'#ffffff',layers:p.layers.map(l=>({...l}))};imageCache=new Map();selected=doc.layers.at(-1)?.id||null;canvas.width=doc.width;canvas.height=doc.height;$('width').value=doc.width;$('height').value=doc.height;$('background').value=doc.background;renderLayers();syncControls();draw();persist()}
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle=doc.background;ctx.fillRect(0,0,canvas.width,canvas.height);for(const l of doc.layers){if(!l.visible)continue;const c=decodeLayer(l);if(!c)continue;ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,l.opacity));ctx.globalCompositeOperation=l.blend||'source-over';ctx.drawImage(c,0,0);ctx.restore()}fit()}
+function fit(){const width=Math.max(1,canvas.parentElement.clientWidth-20),scale=Math.min(1,width/canvas.width);canvas.style.width=Math.round(canvas.width*scale)+'px';canvas.style.height='auto'}
+function renderLayers(){$('layers').replaceChildren();[...doc.layers].reverse().forEach(l=>{const row=document.createElement('div');row.className='layer'+(l.id===selected?' active':'');const vis=document.createElement('button');vis.textContent=l.visible?'◉':'○';vis.title='Toggle visibility';vis.onclick=()=>{checkpoint();l.visible=!l.visible;renderLayers();draw();persist()};const name=document.createElement('button');name.className='name';name.textContent=l.name;name.onclick=()=>select(l.id);row.append(vis,name);$('layers').append(row)})}
+function syncControls(){const l=active();$('layerName').value=l?.name||'';$('opacity').value=Math.round((l?.opacity??1)*100);$('blend').value=l?.blend||'source-over'}
+function select(id){selected=id;renderLayers();syncControls();draw()}
+function add(l){checkpoint();doc.layers.push(l);selected=l.id;renderLayers();syncControls();draw();persist()}
+function layerContext(){const l=active();if(!l)return null;const c=decodeLayer(l);return c?.getContext('2d')}
+function commitLayer(c){const l=active();if(!l)return;imageCache.set(l.id,c);l.data=dataUrl(c);renderLayers();draw();persist()}
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function addImageFile(file){return new Promise((resolve,reject)=>{if(file.size>MAX_FILE){reject(Error(file.name+' exceeds 15 MB'));return}if(!['image/png','image/jpeg','image/webp'].includes(file.type)){reject(Error('Choose PNG, JPEG or WebP images'));return}const reader=new FileReader();reader.onerror=()=>reject(Error('Could not read image'));reader.onload=()=>{const im=new Image();im.onerror=()=>reject(Error('Damaged image'));im.onload=()=>{checkpoint();const l=newLayer(file.name,'image'),c=decodeLayer(l),s=Math.min(1,canvas.width/im.width,canvas.height/im.height);c.getContext('2d').drawImage(im,(canvas.width-im.width*s)/2,(canvas.height-im.height*s)/2,im.width*s,im.height*s);l.data=dataUrl(c);doc.layers.push(l);selected=l.id;renderLayers();syncControls();draw();persist();resolve()};im.src=reader.result};reader.readAsDataURL(file)})}
+$('addImage').onclick=()=>$('imageInput').click();
+$('imageInput').onchange=async e=>{for(const f of [...e.target.files])try{await addImageFile(f)}catch(err){say(err.message)}e.target.value=''};
+$('addText').onclick=()=>{const text=prompt('Text for new layer','Your title');if(!text)return;const l=newLayer('Text: '+text.slice(0,35),'text'),c=decodeLayer(l),g=c.getContext('2d');g.fillStyle=$('color').value;g.font='bold 56px system-ui';g.textBaseline='top';text.split('\n').forEach((line,i)=>g.fillText(line,70,70+i*68));add(l);commitLayer(c)};
+$('addShape').onclick=()=>{const l=newLayer('Shape','shape'),c=decodeLayer(l),g=c.getContext('2d');g.fillStyle=$('color').value;g.fillRect(100,100,300,180);add(l);commitLayer(c)};
+$('deleteLayer').onclick=()=>{if(!active())return;checkpoint();doc.layers=doc.layers.filter(l=>l.id!==selected);selected=doc.layers.at(-1)?.id||null;renderLayers();syncControls();draw();persist()};
+$('up').onclick=()=>move(1);$('down').onclick=()=>move(-1);
+function move(d){const i=doc.layers.findIndex(l=>l.id===selected),j=i+d;if(i<0||j<0||j>=doc.layers.length)return;checkpoint();[doc.layers[i],doc.layers[j]]=[doc.layers[j],doc.layers[i]];renderLayers();draw();persist()}
+$('visibility').onclick=()=>{const l=active();if(l){checkpoint();l.visible=!l.visible;renderLayers();draw();persist()}};
+$('layerName').onchange=e=>{const l=active();if(l){checkpoint();l.name=e.target.value.slice(0,80)||'Layer';renderLayers();persist()}};
+$('opacity').onchange=e=>{const l=active();if(l){checkpoint();l.opacity=Number(e.target.value)/100;draw();persist()}};
+$('blend').onchange=e=>{const l=active();if(l){checkpoint();l.blend=e.target.value;draw();persist()}};
+canvas.addEventListener('pointerdown',e=>{const l=active();if(!l){say('Add or select a layer first');return}const p=point(e),tool=$('tool').value;const c=decodeLayer(l);if(!c)return;checkpoint();canvas.setPointerCapture(e.pointerId);gesture={tool,start:p,last:p,canvas:c,original:tool==='select'?layerCanvas():null};if(gesture.original)gesture.original.getContext('2d').drawImage(c,0,0);if(tool==='select'){say('Select / move is ready; use layer controls to reorder.')}else if(tool==='text'){const text=prompt('Text to add');if(text){const g=c.getContext('2d');g.fillStyle=$('color').value;g.font='bold '+Math.max(12,Number($('size').value)*5)+'px system-ui';g.fillText(text,p.x,p.y);commitLayer(c)}gesture=null}});
+canvas.addEventListener('pointermove',e=>{if(!gesture)return;const p=point(e),g=gesture.canvas.getContext('2d'),t=gesture.tool,size=Number($('size').value);if(t==='select'&&gesture.original){g.clearRect(0,0,canvas.width,canvas.height);g.drawImage(gesture.original,p.x-gesture.start.x,p.y-gesture.start.y);commitLayer(gesture.canvas);return}if(t==='brush'||t==='eraser'){g.save();g.globalCompositeOperation=t==='eraser'?'destination-out':'source-over';g.strokeStyle=$('color').value;g.lineWidth=size;g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(gesture.last.x,gesture.last.y);g.lineTo(p.x,p.y);g.stroke();g.restore();gesture.last=p;commitLayer(gesture.canvas)}});
+canvas.addEventListener('pointerup',e=>{if(!gesture)return;const p=point(e),g=gesture.canvas.getContext('2d'),t=gesture.tool;if(['line','rect','ellipse'].includes(t)){g.save();g.strokeStyle=$('color').value;g.lineWidth=Number($('size').value);g.beginPath();if(t==='line'){g.moveTo(gesture.start.x,gesture.start.y);g.lineTo(p.x,p.y)}else if(t==='rect')g.rect(gesture.start.x,gesture.start.y,p.x-gesture.start.x,p.y-gesture.start.y);else{g.ellipse((p.x+gesture.start.x)/2,(p.y+gesture.start.y)/2,Math.abs(p.x-gesture.start.x)/2,Math.abs(p.y-gesture.start.y)/2,0,0,Math.PI*2)}g.stroke();g.restore();commitLayer(gesture.canvas)}gesture=null;persist()});
+canvas.addEventListener('pointercancel',()=>{gesture=null});
+$('tool').onchange=()=>say('Selected '+$('tool').selectedOptions[0].text);
+$('applyFilters').onclick=()=>{const l=active();if(!l)return;checkpoint();const source=decodeLayer(l),out=layerCanvas(),g=out.getContext('2d');g.filter='brightness('+Number($('brightness').value)+'%) contrast('+Number($('contrast').value)+'%) saturate('+Number($('saturation').value)+'%) blur('+Number($('blur').value)+'px)';g.drawImage(source,0,0);l.data=dataUrl(out);draw();persist();say('Filters applied to active layer. Use Undo to revert.')};
+$('resize').onclick=()=>{const w=Math.max(64,Math.min(4096,Number($('width').value)||1200)),h=Math.max(64,Math.min(4096,Number($('height').value)||800));checkpoint();const oldW=doc.width,oldH=doc.height;doc.layers=doc.layers.map(l=>{const c=decodeLayer(l),out=layerCanvas(w,h);out.getContext('2d').drawImage(c,0,0,w,h);imageCache.set(l.id,out);return{...l,data:dataUrl(out)}});doc.width=w;doc.height=h;canvas.width=w;canvas.height=h;draw();persist()};
+$('background').onchange=e=>{checkpoint();doc.background=e.target.value;draw();persist()};
+$('undo').onclick=()=>{if(!history.length)return;future.push(snapshot());const s=history.pop();loadState(s);updateHistory()};
+$('redo').onclick=()=>{if(!future.length)return;history.push(snapshot());const s=future.pop();loadState(s);updateHistory()};
+$('export').onclick=()=>{draw();canvas.toBlob(b=>b&&download(b,'opencreative-studio-pro.png'),'image/png')};
+$('saveDoc').onclick=()=>download(new Blob([snapshot()],{type:'application/json'}),'opencreative-studio-pro.json');
+$('openDoc').onclick=()=>$('projectInput').click();
+$('projectInput').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>MAX_PROJECT)throw Error('Project exceeds 40 MB');const raw=await f.text();checkpoint();loadState(raw);history=[];future=[];updateHistory();say('Project opened.')}catch(err){say(err.message)}e.target.value=''};
+$('newDoc').onclick=()=>{if(!confirm('Create a new document? Export your current project first if needed.'))return;checkpoint();doc={version:1,width:1200,height:800,background:'#ffffff',layers:[]};selected=null;canvas.width=1200;canvas.height=800;renderLayers();syncControls();draw();persist()};
+$('fit').onclick=fit;window.addEventListener('resize',fit);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$('undo').click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();$('redo').click()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();$('saveDoc').click()}});
+try{const saved=localStorage.getItem('opencreative-studio-pro');if(saved)loadState(saved);else{const l=newLayer('Background');doc.layers.push(l);selected=l.id;renderLayers();syncControls();draw()}}catch{draw()}
+updateHistory();
+})();
+</script>
+</body></html>
