@@ -6,5 +6,28 @@ import {chromium} from "playwright";
 const root=process.cwd(),types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8"};
 const server=createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname),file=resolve(root,"."+pathname);if(!file.startsWith(root+sep))throw Error("Invalid path");const body=await readFile(file);res.writeHead(200,{"content-type":types[extname(file)]||"application/octet-stream"});res.end(body)}catch{res.writeHead(404);res.end("Not found")}});
 await new Promise(r=>server.listen(4177,"127.0.0.1",r));let browser;
-try{browser=await chromium.launch({headless:true,args:["--autoplay-policy=no-user-gesture-required"]});const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});const errors=[];page.on("pageerror",e=>errors.push(e.message));await page.goto("http://127.0.0.1:4177/video-studio.html");await page.getByRole("button",{name:"＋ Add title"}).click();assert.equal(await page.locator("#titles .clip").count(),1);await page.locator("#titleText").fill("OpenCreative test");await page.getByRole("button",{name:"Apply title settings"}).click();const [project]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Save project"}).click()]);assert.equal(project.suggestedFilename(),"opencreative-video-project.ocvideo");await page.locator("#size").selectOption("1080x1920");assert.equal(await page.locator("#screen").evaluate(c=>c.width),1080);assert.equal(await page.locator("#screen").evaluate(c=>c.height),1920);assert.deepEqual(errors,[]);console.log("Video Studio browser smoke test: PASS (mobile layout, title editing, project export, portrait canvas)")}
-finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
+try{
+ browser=await chromium.launch({headless:true,args:["--autoplay-policy=no-user-gesture-required"]});
+ const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true}),errors=[];
+ page.on("pageerror",e=>errors.push(e.message));
+ await page.goto("http://127.0.0.1:4177/video-studio.html");
+ const media=await page.evaluate(async()=>{const c=document.createElement("canvas");c.width=320;c.height=180;const x=c.getContext("2d"),s=c.captureStream(12),r=new MediaRecorder(s,{mimeType:"video/webm"}),parts=[];r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};const done=new Promise(resolve=>r.onstop=resolve);r.start();const start=performance.now();while(performance.now()-start<1500){x.fillStyle="#354b78";x.fillRect(0,0,320,180);x.fillStyle="#fff";x.font="28px sans-serif";x.fillText("OpenCreative",20,95);await new Promise(resolve=>setTimeout(resolve,40))}r.stop();await done;s.getTracks().forEach(t=>t.stop());const blob=new Blob(parts,{type:"video/webm"});return btoa(String.fromCharCode(...new Uint8Array(await blob.arrayBuffer())))});
+ await page.locator("#videoFiles").setInputFiles({name:"smoke.webm",mimeType:"video/webm",buffer:Buffer.from(media,"base64")});
+ await page.waitForFunction(()=>document.querySelectorAll("#videoClips .clip").length===1);
+ assert.equal(await page.locator("#videoClips .clip").count(),1);
+ await page.getByRole("button",{name:"＋ Add title"}).click();
+ assert.equal(await page.locator("#titles .clip").count(),1);
+ await page.locator("#titleText").fill("OpenCreative test");
+ await page.getByRole("button",{name:"Apply title settings"}).click();
+ const [project]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Save project"}).click()]);
+ assert.equal(project.suggestedFilename(),"opencreative-video-project.ocvideo");
+ await page.locator("#size").selectOption("1080x1920");
+ assert.equal(await page.locator("#screen").evaluate(c=>c.width),1080);
+ assert.equal(await page.locator("#screen").evaluate(c=>c.height),1920);
+ await page.locator("#size").selectOption("1280x720");
+ const [video]=await Promise.all([page.waitForEvent("download",{timeout:20000}),page.getByRole("button",{name:"Export WebM"}).click()]);
+ assert.equal(video.suggestedFilename(),"opencreative-video.webm");
+ const path=await video.path();assert.ok((await import("node:fs/promises")).stat(path).then(s=>s.size>100));
+ assert.deepEqual(errors,[]);
+ console.log("Video Studio browser smoke test: PASS (mobile viewport, video import, title, portable project, portrait canvas and WebM export)");
+}finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
