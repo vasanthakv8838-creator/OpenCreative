@@ -13,6 +13,7 @@ on:
       - ".github/workflows/office-interoperability.yml"
   pull_request:
     paths:
+      - "creative-workbench.html"
       - "productivity.html"
       - "productivity-backup.js"
       - "productivity-sheet-engine.js"
@@ -36,7 +37,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check backup helper syntax and run unit tests
+      - name: Check workspace and Creative Canvas syntax and unit tests
         run: |
           node --check productivity-backup.js
           node --test tests/productivity-backup.test.mjs tests/creative-workbench.test.mjs
