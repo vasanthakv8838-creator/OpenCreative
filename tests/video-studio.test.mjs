@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import vm from "node:vm";
+const html=await readFile(new URL("../video-studio.html",import.meta.url),"utf8");
+const source=html.split("<script>")[1]?.split("</script>")[0];
+test("Video Studio JavaScript parses",()=>{assert.ok(source);assert.doesNotThrow(()=>new vm.Script(source));});
+test("Video Studio includes multitrack editing and portable projects",()=>{for(const token of ["videoClips","audioClips","clipStart","clipEnd","moveSelected","opencreative-video-project","MAX_PROJECT","MAX_ASSET","MediaRecorder","captureStream","decodeAudioData","drawExportFrame","applyTitle"])assert.ok(source.includes(token),`missing ${token}`);});
+test("Video Studio validates project format and bounded media",()=>{assert.ok(source.includes('d.format!=="opencreative-video-project"'));assert.ok(source.includes("d.videos.length+d.audios.length>MAX_ITEMS*2"));assert.ok(source.includes("c.data.length>MAX_ASSET*1.5"));});
+test("Video Studio is mobile responsive and describes WebM export limits",()=>{assert.ok(html.includes("@media(max-width:560px)"));assert.ok(html.includes("browser/device"));assert.ok(html.includes("iOS/Safari export"));});

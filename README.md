@@ -176,3 +176,8 @@ Open `scene-studio.html` from the home page to use the local-first WebGL Scene S
 ## Competitive direction
 
 OpenCreative is being developed as an integrated, local-first creative workspace. The current implementation now includes layered 2D editing and a separate real-time 3D scene blockout tool alongside its existing productivity and portal apps. AI generation, full multitrack video/audio editing, professional vector path editing, advanced 3D modelling and realtime collaboration remain future work; they are not represented as implemented features.
+
+
+## Multitrack Video Studio
+
+Open `video-studio.html` for the local-first multitrack video editor. It imports local video and audio files, supports multiple clips on video/audio lanes, clip reordering, in/out trimming, per-clip volume and fit mode, title overlays, 720p/1080p/square/portrait output canvases, portable `.ocvideo` project files with embedded local media, and WebM export through the browser's MediaRecorder/Web Audio APIs. Limits are 40 MB per imported asset, 100 MB per portable project and 40 clips per track. The export uses browser-supported WebM codecs and performance; verify the downloaded file and retain originals. This is an early timeline editor, not yet a professional nonlinear editor: it does not currently include transitions, keyframe animation, advanced color grading, proxy media, native project interchange or guaranteed iOS/Safari export. Local media is processed in the browser and is not uploaded to an OpenCreative server.
