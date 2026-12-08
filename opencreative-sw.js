@@ -1,10 +1,11 @@
 "use strict";
 const CACHE_PREFIX = "opencreative-productivity-";
-const CACHE_NAME = CACHE_PREFIX + "v2";
+const CACHE_NAME = CACHE_PREFIX + "v3";
 const APP_SHELL = [
   "./productivity.html",
   "./productivity-sheet-engine.js",
   "./productivity-interoperability.js",
+  "./productivity-backup.js",
   "./opencreative.webmanifest",
   "./opencreative-icon.svg"
 ];
