@@ -102,7 +102,7 @@ $('boardAddNote').onclick=()=>{project.board.push({name:'Creative note',note:''}
 $('boardExport').onclick=()=>saveJson({version:1,board:project.board},'opencreative-moodboard.json');
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('compose').classList.toggle('hidden',b.dataset.tab!=='compose');$('board').classList.toggle('hidden',b.dataset.tab!=='board');if(b.dataset.tab==='compose')fit()});
 function restore(){try{const p=JSON.parse(localStorage.getItem('opencreative-canvas-project')||'null');if(p&&p.version===1&&Array.isArray(p.layers)&&Array.isArray(p.board))project=p}catch{}}
-restore();setCanvas(project.width||1200,project.height||800);renderLayers();renderBoard();selected=project.layers.at(-1)?.id||null;syncControls();draw();window.addEventListener('resize',fit);
+restore();if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./opencreative-sw.js').catch(()=>{});setCanvas(project.width||1200,project.height||800);renderLayers();renderBoard();selected=project.layers.at(-1)?.id||null;syncControls();draw();window.addEventListener('resize',fit);
 })();
 </script>
 </body></html>
