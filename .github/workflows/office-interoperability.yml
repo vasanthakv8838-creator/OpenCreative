@@ -6,8 +6,11 @@ on:
     paths:
       - "studio-pro.html"
       - "scene-studio.html"
+      - "video-studio.html"
+      - "tests/video-studio.test.mjs"
+      - "tests/run-video-studio.mjs"
       - "tests/studio-pro.test.mjs"
-      - "tests/studio-scene.test.mjs"
+      - "tests/studio-scene.test.mjs tests/video-studio.test.mjs"
       - "tests/run-scene-studio.mjs"
       - "tests/run-studio-pro.mjs"
       - "creative-workbench.html"
@@ -61,6 +64,8 @@ jobs:
         run: node tests/run-studio-pro.mjs
       - name: Run Scene Studio browser smoke test
         run: node tests/run-scene-studio.mjs
+      - name: Run Video Studio browser smoke test
+        run: node tests/run-video-studio.mjs
       - name: Run Creative Canvas browser smoke test
         run: node tests/run-creative-workbench.mjs
       - name: Run Office regression tests
