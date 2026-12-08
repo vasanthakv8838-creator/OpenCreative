@@ -27,7 +27,7 @@ try{
  await page.locator("#size").selectOption("1280x720");
  const [video]=await Promise.all([page.waitForEvent("download",{timeout:20000}),page.getByRole("button",{name:"Export WebM"}).click()]);
  assert.equal(video.suggestedFilename(),"opencreative-video.webm");
- const path=await video.path();assert.ok((await import("node:fs/promises")).stat(path).then(s=>s.size>100));
+ const path=await video.path();const info=await (await import("node:fs/promises")).stat(path);assert.ok(info.size>100);
  assert.deepEqual(errors,[]);
  console.log("Video Studio browser smoke test: PASS (mobile viewport, video import, title, portable project, portrait canvas and WebM export)");
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
