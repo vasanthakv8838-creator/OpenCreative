@@ -18,6 +18,6 @@ test("Creative Canvas exposes the expected local creative workflows", () => {
 });
 test("Creative Canvas rejects non-raster and remote image sources in imported projects", () => {
   assert.match(html, /image\/png/);
-  assert.match(html, /data:image\\\/(?:png|jpeg|webp|gif|bmp);base64/);
+  assert.ok(html.includes("data:image\\/(?:png|jpeg|webp|gif|bmp);base64"));
   assert.match(html, /MAX_PROJECT=40\*1024\*1024/);
 });
