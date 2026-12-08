@@ -10,7 +10,7 @@ const api = sandbox.OpenCreativeBackup;
 const sample = {doc:{title:"Demo",html:"<p>Text</p>"},tasks:[],notes:[],events:[],responses:[],sheet:[["A1",1]],form:{title:"Feedback"}};
 assert.deepEqual(JSON.parse(api.serialize(sample)).data,sample);
 assert.deepEqual(JSON.parse(JSON.stringify(api.parse(JSON.stringify(sample)))),sample);
-assert.throws(()=>api.parse("{"),/JSON/);
+assert.throws(()=>api.parse("{"),/Unexpected|property|JSON|position/i);
 assert.throws(()=>api.parse(JSON.stringify({...sample,tasks:{}})),/tasks/);
 assert.throws(()=>api.parse(JSON.stringify({...sample,sheet:[Array(16385).fill("")]})),/row/);
 assert.equal(api.saveRecovery("oc-test",JSON.stringify(sample)),true);
