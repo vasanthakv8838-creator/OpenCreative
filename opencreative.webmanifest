@@ -1,0 +1,19 @@
+{
+  "id": "./productivity.html",
+  "name": "OpenCreative Productivity Workspace",
+  "short_name": "OpenCreative",
+  "description": "A local-first writing, spreadsheet, tasks, notes, calendar and forms workspace.",
+  "start_url": "./productivity.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0e16",
+  "theme_color": "#10131d",
+  "icons": [
+    {
+      "src": "./opencreative-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
