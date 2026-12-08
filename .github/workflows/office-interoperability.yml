@@ -20,6 +20,9 @@ on:
   pull_request:
     paths:
       - "studio-pro.html"
+      - "scene-studio.html"
+      - "tests/studio-scene.test.mjs"
+      - "tests/run-scene-studio.mjs"
       - "tests/studio-pro.test.mjs"
       - "tests/run-studio-pro.mjs"
       - "creative-workbench.html"
@@ -56,6 +59,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run Studio Pro browser smoke test
         run: node tests/run-studio-pro.mjs
+      - name: Run Scene Studio browser smoke test
+        run: node tests/run-scene-studio.mjs
       - name: Run Creative Canvas browser smoke test
         run: node tests/run-creative-workbench.mjs
       - name: Run Office regression tests
