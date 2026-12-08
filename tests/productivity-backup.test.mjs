@@ -1,0 +1,18 @@
+import assert from "node:assert/strict";
+import {readFile} from "node:fs/promises";
+import vm from "node:vm";
+const source = await readFile(new URL("../productivity-backup.js", import.meta.url), "utf8");
+const storage = new Map();
+const sandbox = {localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,value)=>storage.set(key,String(value))},Date,JSON,Error,Array,Object,String};
+sandbox.window = sandbox;
+vm.runInNewContext(source,sandbox);
+const api = sandbox.OpenCreativeBackup;
+const sample = {doc:{title:"Demo",html:"<p>Text</p>"},tasks:[],notes:[],events:[],responses:[],sheet:[["A1",1]],form:{title:"Feedback"}};
+assert.deepEqual(JSON.parse(api.serialize(sample)).data,sample);
+assert.deepEqual(JSON.parse(JSON.stringify(api.parse(JSON.stringify(sample)))),sample);
+assert.throws(()=>api.parse("{"),/JSON/);
+assert.throws(()=>api.parse(JSON.stringify({...sample,tasks:{}})),/tasks/);
+assert.throws(()=>api.parse(JSON.stringify({...sample,sheet:[Array(16385).fill("")]})),/row/);
+assert.equal(api.saveRecovery("oc-test",JSON.stringify(sample)),true);
+assert.deepEqual(JSON.parse(JSON.stringify(api.readRecovery("oc-test"))),sample);
+console.log("OpenCreative backup tests passed.");
