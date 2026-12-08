@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131d"><title>OpenCreative Canvas</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e16;--panel:#151c2b;--line:#303b52;--text:#f3f5ff;--muted:#aab5cb;--accent:#a99aff;--mint:#63dfc5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{background:#222d43;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 11px;cursor:pointer}button:hover{border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:var(--accent);color:#17132a;border:0;font-weight:750}input,select,textarea{background:#0d1422;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}a{color:var(--mint)}:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+header{position:sticky;top:0;z-index:5;background:#111827f2;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:11px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.brand{font-weight:850;font-size:18px}.brand span{color:var(--accent)}.actions,.tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.shell{max-width:1500px;margin:auto;padding:15px}.intro{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.muted{color:var(--muted)}.tabs{display:flex;gap:7px;margin:14px 0}.tab.active{background:var(--accent);color:#17132a;border-color:transparent;font-weight:700}.layout{display:grid;grid-template-columns:250px minmax(0,1fr) 260px;gap:12px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}.panel h2,.panel h3{margin:0 0 10px}.field{display:grid;gap:5px;margin:9px 0}.field label{font-size:12px;color:var(--muted)}.canvas-wrap{background:#080b12;border:1px solid var(--line);border-radius:12px;min-height:420px;display:flex;align-items:center;justify-content:center;padding:12px;overflow:auto}.canvas-wrap canvas{max-width:100%;height:auto;background:#fff;box-shadow:0 5px 25px #0008;touch-action:none}.layer-list{display:grid;gap:6px;max-height:45vh;overflow:auto}.layer{display:flex;gap:6px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;background:#101827}.layer.active{border-color:var(--accent);background:#292342}.layer button{padding:4px 7px}.layer-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}.small{font-size:12px}.hidden{display:none!important}.status{min-height:22px;color:var(--mint);font-size:12px}.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.board-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0}.board-card img{width:100%;max-height:190px;object-fit:contain;background:#0b0e16;border-radius:8px}.board-card textarea{width:100%;min-height:85px;margin-top:7px}.swatches{display:flex;gap:5px;flex-wrap:wrap}.swatch{width:27px;height:27px;border-radius:6px;border:1px solid #ffffff55}.help{font-size:12px;color:var(--muted);line-height:1.5}
+@media(max-width:1000px){.layout{grid-template-columns:210px minmax(0,1fr)}.right{grid-column:1/-1}.right .layer-list{max-height:190px}}
+@media(max-width:650px){header{align-items:flex-start}.shell{padding:10px}.layout{grid-template-columns:1fr}.canvas-wrap{min-height:260px;padding:6px}.left{order:2}.right{order:3}.center{order:1}.tools{overflow-x:auto;flex-wrap:nowrap;padding-bottom:5px}.tools button{white-space:nowrap;min-height:42px}.board{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="brand">✦ Open<span>Creative</span> Canvas</div><div class="actions"><a href="index.html">← Studio home</a><button id="newProject">New</button><button id="saveProject">Save project</button><button id="openProject">Open project</button><input id="projectFile" type="file" accept=".json,application/json" class="hidden"><button id="exportPng" class="primary">Export PNG</button></div></header>
+<main class="shell">
+<div class="intro"><div><div class="small muted">LOCAL-FIRST CREATIVE WORKSPACE</div><h1 style="margin:4px 0">Compose ideas. Build visuals.</h1><p class="muted" style="margin:0">Layered image composition and a visual moodboard. Your project stays in this browser unless you export it.</p></div><span class="small muted" id="saveState">Not saved yet</span></div>
+<div class="tabs"><button class="tab active" data-tab="compose">2D Composer</button><button class="tab" data-tab="board">Moodboard</button></div>
+<section id="compose">
+<div class="tools">
+<button id="addImage">＋ Image layer</button><input id="imageFiles" type="file" accept="image/*" multiple class="hidden">
+<button id="addText">＋ Text</button><button id="addRect">＋ Shape</button><button id="duplicate">Duplicate</button><button id="deleteLayer">Delete layer</button><button id="fitCanvas">Fit canvas</button>
+</div>
+<div class="layout">
+<aside class="panel left"><h3>Canvas & layer tools</h3>
+<div class="field"><label for="canvasWidth">Canvas width</label><input id="canvasWidth" type="number" min="64" max="4096" value="1200"></div>
+<div class="field"><label for="canvasHeight">Canvas height</label><input id="canvasHeight" type="number" min="64" max="4096" value="800"></div>
+<button id="resizeCanvas">Apply canvas size</button>
+<hr style="border-color:var(--line);margin:14px 0">
+<div class="field"><label for="layerName">Layer name</label><input id="layerName" maxlength="80"></div>
+<div class="field"><label for="layerOpacity">Opacity</label><input id="layerOpacity" type="range" min="0" max="100" value="100"></div>
+<div class="field"><label for="layerColor">Text / shape color</label><input id="layerColor" type="color" value="#252044"></div>
+<div class="field"><label for="layerFont">Text size</label><input id="layerFont" type="number" min="8" max="300" value="64"></div>
+<div class="field"><label for="layerText">Text content</label><textarea id="layerText" rows="3"></textarea></div>
+<div class="field"><label for="layerX">X position</label><input id="layerX" type="number"></div>
+<div class="field"><label for="layerY">Y position</label><input id="layerY" type="number"></div>
+<div class="help">Select a layer in the list, then drag it on the canvas. Use the controls to change text, position and opacity. Imported images are embedded in the exported project file.</div>
+</aside>
+<div class="center"><div class="canvas-wrap"><canvas id="artboard" width="1200" height="800" aria-label="Layered composition canvas"></canvas></div><p class="status" id="status" role="status" aria-live="polite">Ready. Add an image, text or shape to begin.</p></div>
+<aside class="panel right"><h3>Layers</h3><div class="layer-list" id="layers"></div><div class="tools" style="margin-top:10px"><button id="raiseLayer">Move up ↑</button><button id="lowerLayer">Move down ↓</button><button id="toggleVisibility">Hide / show</button></div><p class="help">Top layers appear above lower layers. Hidden layers remain in your project but are not exported.</p></aside>
+</div>
+</section>
+<section id="board" class="hidden">
+<div class="tools"><button id="boardAddImage">＋ Add reference image</button><input id="boardImages" type="file" accept="image/*" multiple class="hidden"><button id="boardAddNote">＋ Add note</button><button id="boardExport">Export moodboard JSON</button></div>
+<p class="help">Collect visual references and notes in a flexible board. Images are embedded locally in the saved project. This board is not shared or uploaded.</p>
+<div id="boardCards" class="board"></div>
+</section>
+<input id="boardProjectFile" type="file" accept=".json,application/json" class="hidden">
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('artboard'),ctx=canvas.getContext('2d');
+const MAX_IMAGE=15*1024*1024,MAX_PROJECT=40*1024*1024;
+let project={version:1,width:1200,height:800,layers:[],board:[]},selected=null,drag=null;
+const uid=()=> 'layer-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+const say=t=>$('status').textContent=t;
+const active=()=>project.layers.find(x=>x.id===selected);
+const readFile=file=>new Promise((resolve,reject)=>{if(file.size>MAX_IMAGE){reject(Error(file.name+' exceeds the 15 MB image limit.'));return}const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(Error('Could not read '+file.name));r.readAsDataURL(file)});
+function imageFrom(src){return new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Unsupported or damaged image'));im.src=src})}
+function fit(){const s=Math.min(1,canvas.parentElement.clientWidth-28)/Math.max(1,canvas.width);canvas.style.width=Math.max(1,Math.round(canvas.width*s))+'px';canvas.style.height='auto'}
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);for(const l of project.layers){if(!l.visible)continue;ctx.save();ctx.globalAlpha=Math.max(0,Math.min(1,l.opacity));if(l.type==='image'&&l.src){const im=new Image();im.src=l.src;if(im.complete&&im.naturalWidth)ctx.drawImage(im,l.x,l.y,l.w,l.h);else im.onload=()=>draw()}else if(l.type==='text'){ctx.fillStyle=l.color;ctx.font=(l.font||64)+'px system-ui, sans-serif';ctx.textBaseline='top';String(l.text||'').split('\n').forEach((line,i)=>ctx.fillText(line,l.x,l.y+i*(l.font||64)*1.2))}else if(l.type==='rect'){ctx.fillStyle=l.color;ctx.fillRect(l.x,l.y,l.w,l.h)}ctx.restore()}const l=active();if(l){ctx.save();ctx.strokeStyle='#806bff';ctx.lineWidth=Math.max(2,canvas.width/600);ctx.setLineDash([8,5]);ctx.strokeRect(l.x-3,l.y-3,Math.max(8,l.w||220)+6,Math.max(8,l.h||80)+6);ctx.restore()}}
+function select(id){selected=id;renderLayers();syncControls();draw()}
+function syncControls(){const l=active();$('layerName').value=l?.name||'';$('layerOpacity').value=Math.round((l?.opacity??1)*100);$('layerColor').value=l?.color||'#252044';$('layerFont').value=l?.font||64;$('layerText').value=l?.text||'';$('layerX').value=l?.x??0;$('layerY').value=l?.y??0}
+function renderLayers(){$('layers').replaceChildren();[...project.layers].reverse().forEach(l=>{const row=document.createElement('div');row.className='layer'+(l.id===selected?' active':'');const b=document.createElement('button');b.textContent=l.visible?'◉':'○';b.title='Toggle visibility';b.onclick=()=>{l.visible=!l.visible;renderLayers();draw()};const name=document.createElement('button');name.className='layer-name';name.textContent=l.name;name.onclick=()=>select(l.id);row.append(b,name);$('layers').append(row)})}
+function add(layer){project.layers.push({...layer,id:uid(),visible:true,opacity:1});select(project.layers.at(-1).id);persist()}
+function persist(){try{const raw=JSON.stringify(project);if(raw.length>MAX_PROJECT){$('saveState').textContent='Project too large for browser autosave';return}localStorage.setItem('opencreative-canvas-project',raw);$('saveState').textContent='Saved locally'}catch{$('saveState').textContent='Local save unavailable — export project JSON'} }
+function setCanvas(w,h){project.width=w;project.height=h;canvas.width=w;canvas.height=h;$('canvasWidth').value=w;$('canvasHeight').value=h;fit();draw();persist()}
+$('addImage').onclick=()=>$('imageFiles').click();
+$('imageFiles').onchange=async e=>{for(const f of [...e.target.files])try{const src=await readFile(f),im=await imageFrom(src),scale=Math.min(1,700/im.width,500/im.height);add({type:'image',name:f.name,src,x:Math.round((canvas.width-im.width*scale)/2),y:Math.round((canvas.height-im.height*scale)/2),w:Math.round(im.width*scale),h:Math.round(im.height*scale)})}catch(err){say(err.message)}e.target.value=''};
+$('addText').onclick=()=>{const text=prompt('Text for this layer:','Your title');if(text)add({type:'text',name:text.slice(0,40),text,x:80,y:80,font:64,color:'#252044',w:Math.max(180,text.length*36),h:90})};
+$('addRect').onclick=()=>add({type:'rect',name:'Rectangle',x:100,y:100,w:300,h:180,color:'#a99aff'});
+$('duplicate').onclick=()=>{const l=active();if(!l)return;const copy={...l,id:undefined,name:l.name+' copy',x:l.x+24,y:l.y+24};add(copy)};
+$('deleteLayer').onclick=()=>{if(!selected)return;project.layers=project.layers.filter(x=>x.id!==selected);selected=project.layers.at(-1)?.id||null;renderLayers();syncControls();draw();persist()};
+$('raiseLayer').onclick=()=>moveLayer(1);$('lowerLayer').onclick=()=>moveLayer(-1);
+function moveLayer(d){const i=project.layers.findIndex(x=>x.id===selected),j=i+d;if(i<0||j<0||j>=project.layers.length)return;[project.layers[i],project.layers[j]]=[project.layers[j],project.layers[i]];renderLayers();draw();persist()}
+$('toggleVisibility').onclick=()=>{const l=active();if(l){l.visible=!l.visible;renderLayers();draw();persist()}};
+for(const id of ['layerName','layerOpacity','layerColor','layerFont','layerText','layerX','layerY'])$(id).addEventListener('input',()=>{const l=active();if(!l)return;if(id==='layerName')l.name=$(id).value;if(id==='layerOpacity')l.opacity=Number($(id).value)/100;if(id==='layerColor')l.color=$(id).value;if(id==='layerFont')l.font=Math.max(8,Math.min(300,Number($(id).value)||64));if(id==='layerText')l.text=$(id).value;if(id==='layerX')l.x=Number($(id).value)||0;if(id==='layerY')l.y=Number($(id).value)||0;draw();renderLayers();persist()});
+$('resizeCanvas').onclick=()=>{const w=Math.max(64,Math.min(4096,Number($('canvasWidth').value)||1200)),h=Math.max(64,Math.min(4096,Number($('canvasHeight').value)||800));setCanvas(w,h)};
+function pointer(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+function hit(p,l){if(!l.visible)return false;const w=l.w||Math.max(180,String(l.text||'').length*(l.font||64)*.6),h=l.h||((l.font||64)*1.4);return p.x>=l.x&&p.y>=l.y&&p.x<=l.x+w&&p.y<=l.y+h}
+canvas.addEventListener('pointerdown',e=>{const p=pointer(e);for(let i=project.layers.length-1;i>=0;i--){const l=project.layers[i];if(hit(p,l)){select(l.id);drag={id:l.id,x:p.x,y:p.y,ox:l.x,oy:l.y};canvas.setPointerCapture(e.pointerId);return}}select(null)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;const p=pointer(e),l=active();if(!l)return;l.x=Math.round(drag.ox+p.x-drag.x);l.y=Math.round(drag.oy+p.y-drag.y);syncControls();draw()});
+canvas.addEventListener('pointerup',()=>{if(drag){drag=null;persist()}});
+canvas.addEventListener('pointercancel',()=>{drag=null});
+$('fitCanvas').onclick=fit;
+$('exportPng').onclick=()=>{draw();canvas.toBlob(blob=>{if(!blob){say('PNG export failed');return}download(blob,'opencreative-composition.png')},'image/png')};
+function download(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+function saveJson(obj,name){const blob=new Blob([JSON.stringify(obj)],{type:'application/json'});download(blob,name)}
+$('saveProject').onclick=()=>{persist();saveJson(project,'opencreative-canvas-project.json');say('Editable project exported.')};
+$('openProject').onclick=()=>$('projectFile').click();
+$('projectFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>MAX_PROJECT)throw Error('Project exceeds 40 MB');const p=JSON.parse(await f.text());if(p.version!==1||!Array.isArray(p.layers)||!Array.isArray(p.board)||p.layers.length>300||p.board.length>300)throw Error('Unsupported or invalid project');for(const l of p.layers){if(!['image','text','rect'].includes(l.type)||!Number.isFinite(l.x)||!Number.isFinite(l.y))throw Error('Invalid layer data');if(l.type==='image'&&typeof l.src!=='string')throw Error('Image data missing')}project=p;selected=project.layers.at(-1)?.id||null;setCanvas(Math.max(64,Math.min(4096,p.width||1200)),Math.max(64,Math.min(4096,p.height||800)));renderLayers();renderBoard();select(selected);say('Project opened.')}catch(err){say(err.message)}e.target.value=''};
+$('newProject').onclick=()=>{if(!confirm('Start a new project? Export your current project first if you want to keep it.'))return;project={version:1,width:1200,height:800,layers:[],board:[]};selected=null;setCanvas(1200,800);renderLayers();renderBoard();say('New project ready.')};
+function renderBoard(){const host=$('boardCards');host.replaceChildren();project.board.forEach((item,i)=>{const card=document.createElement('article');card.className='board-card';if(item.src){const im=document.createElement('img');im.src=item.src;im.alt=item.name||'Reference image';card.append(im)}else{const title=document.createElement('strong');title.textContent='Note';card.append(title)}const ta=document.createElement('textarea');ta.value=item.note||'';ta.placeholder='Add a thought, direction or reminder…';ta.setAttribute('aria-label','Moodboard note');ta.oninput=()=>{item.note=ta.value;persist()};card.append(ta);const label=document.createElement('div');label.className='small muted';label.textContent=item.name||'Untitled reference';card.append(label);const del=document.createElement('button');del.textContent='Remove';del.onclick=()=>{project.board.splice(i,1);renderBoard();persist()};card.append(del);host.append(card)})}
+$('boardAddImage').onclick=()=>$('boardImages').click();
+$('boardImages').onchange=async e=>{for(const f of [...e.target.files])try{project.board.push({name:f.name,src:await readFile(f),note:''})}catch(err){say(err.message)}renderBoard();persist();e.target.value=''};
+$('boardAddNote').onclick=()=>{project.board.push({name:'Creative note',note:''});renderBoard();persist()};
+$('boardExport').onclick=()=>saveJson({version:1,board:project.board},'opencreative-moodboard.json');
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));$('compose').classList.toggle('hidden',b.dataset.tab!=='compose');$('board').classList.toggle('hidden',b.dataset.tab!=='board');if(b.dataset.tab==='compose')fit()});
+function restore(){try{const p=JSON.parse(localStorage.getItem('opencreative-canvas-project')||'null');if(p&&p.version===1&&Array.isArray(p.layers)&&Array.isArray(p.board))project=p}catch{}}
+restore();setCanvas(project.width||1200,project.height||800);renderLayers();renderBoard();selected=project.layers.at(-1)?.id||null;syncControls();draw();window.addEventListener('resize',fit);
+})();
+</script>
+</body></html>
