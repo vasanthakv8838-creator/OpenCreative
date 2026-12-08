@@ -97,6 +97,16 @@ OpenCreative grows through feedback and contributions. You do not need to be an 
 Good first contributions include improving documentation, testing a tool in another browser, reporting a reproducible bug, and suggesting a focused improvement.
 
 
+
+## Creative Canvas
+
+Open `creative-workbench.html` from the studio home to use the local-first Creative Canvas:
+
+- **2D Composer:** combine imported images, editable text and rectangle layers on a configurable canvas; drag layers to position them, reorder, duplicate, hide, delete and adjust opacity, color and text size.
+- **Moodboard:** collect local reference images and attach notes to each item.
+- **Portable projects:** export and reopen editable JSON projects with embedded image data; export final compositions as PNG. Projects are also autosaved in the current browser when storage allows.
+- **Limits:** image imports are capped at 15 MB per file, project imports at 40 MB, and canvas dimensions at 4,096 × 4,096. This is a focused 2D compositor and reference board, not yet a full professional photo editor, 3D scene editor or AI generator. It does not upload user files or include cloud collaboration.
+
 ## Productivity Workspace
 
 Open `productivity.html` or choose **Productivity Workspace** from the home page to use the local-first productivity apps:
