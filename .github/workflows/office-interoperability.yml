@@ -45,5 +45,7 @@ jobs:
         run: npm install --no-save --no-package-lock playwright@1.56.1
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+      - name: Run Creative Canvas browser smoke test
+        run: node tests/run-creative-workbench.mjs
       - name: Run Office regression tests
         run: node tests/run-office-regression.mjs
