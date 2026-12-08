@@ -12,7 +12,7 @@ test("Creative Canvas has a complete executable inline application", () => {
   assert.doesNotThrow(() => new vm.Script(html.slice(start, end)));
 });
 test("Creative Canvas exposes the expected local creative workflows", () => {
-  for (const feature of ["2D Composer", "Moodboard", "addImage", "addText", "addRect", "exportPng", "saveProject", "openProject"]) {
+  for (const feature of ["2D Composer", "Moodboard", "addImage", "addText", "addRect", "exportPng", "saveProject", "openProject", "imageBrightness", "imageContrast", "imageSaturation", "imageBlur", "layerBlend"]) {
     assert.ok(html.includes(feature), "missing " + feature);
   }
 });
