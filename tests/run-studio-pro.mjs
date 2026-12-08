@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {readFile} from "node:fs/promises";
+import {extname,resolve,sep} from "node:path";
+import {chromium} from "playwright";
+const root=process.cwd(),types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8"};
+const server=createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname),file=resolve(root,"."+pathname);if(!file.startsWith(root+sep))throw Error("Invalid path");const body=await readFile(file);res.writeHead(200,{"content-type":types[extname(file)]||"application/octet-stream"});res.end(body)}catch{res.writeHead(404);res.end("Not found")}});
+await new Promise(r=>server.listen(4175,"127.0.0.1",r));let browser;
+try{browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});const errors=[];page.on("pageerror",e=>errors.push(e.message));await page.goto("http://127.0.0.1:4175/studio-pro.html");await page.getByRole("button",{name:"＋ Shape layer"}).click();assert.equal(await page.locator("#layers .layer").count(),2);await page.locator("#tool").selectOption("brush");const box=await page.locator("#canvas").boundingBox();await page.mouse.move(box.x+40,box.y+40);await page.mouse.down();await page.mouse.move(box.x+85,box.y+85,{steps:4});await page.mouse.up();await page.getByRole("button",{name:"↶ Undo"}).click();await page.getByRole("button",{name:"↷ Redo"}).click();const [png]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Export image"}).click()]);assert.match(png.suggestedFilename(),/opencreative-studio-pro\.png/);const [project]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Save project"}).click()]);assert.match(project.suggestedFilename(),/opencreative-studio-pro\.json/);assert.deepEqual(errors,[]);console.log("Studio Pro browser smoke test: PASS (390px viewport, layers, brush, history, PNG and project exports)")}
+finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
