@@ -147,3 +147,8 @@ The Productivity Workspace includes a progressive web app (PWA) manifest and a s
 - Imports enforce a 20 MB file limit and validate the required Writer, task, notes, calendar, forms and spreadsheet sections before changing current data. Worksheet collections and cell dimensions are bounded to reduce accidental memory exhaustion from malformed files.
 - Before a confirmed restore/import, OpenCreative stores the current valid workspace as a browser-local recovery snapshot. The **Recover previous** control can restore that snapshot after confirmation. Recovery snapshots are stored in this browser only; clearing site data or storage pressure may remove them.
 - Importing replaces the current workspace only after validation and explicit confirmation. This is not a substitute for exporting independent backups to another safe location.
+
+
+### Mobile and keyboard access
+
+The Productivity Workspace uses a compact horizontal workspace navigation on narrow screens, larger touch targets for key controls, visible keyboard focus, a skip-to-workspace link and reduced-motion preferences. Use **Ctrl+S** (or **Command+S** on macOS/iPad keyboards) to request an immediate local save; automatic saving remains enabled. Layout and installation behavior vary by browser, and iPhone Safari should be tested on the target device before relying on it for critical work.
