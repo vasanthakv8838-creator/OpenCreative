@@ -5,7 +5,10 @@ on:
     branches: [main]
     paths:
       - "studio-pro.html"
+      - "scene-studio.html"
       - "tests/studio-pro.test.mjs"
+      - "tests/studio-scene.test.mjs"
+      - "tests/run-scene-studio.mjs"
       - "tests/run-studio-pro.mjs"
       - "creative-workbench.html"
       - "productivity.html"
