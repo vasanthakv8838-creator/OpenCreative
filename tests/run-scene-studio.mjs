@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {readFile} from "node:fs/promises";
+import {extname,resolve,sep} from "node:path";
+import {chromium} from "playwright";
+const root=process.cwd(),types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8"};
+const server=createServer(async(req,res)=>{try{const pathname=decodeURIComponent(new URL(req.url,"http://127.0.0.1").pathname),file=resolve(root,"."+pathname);if(!file.startsWith(root+sep))throw Error("Invalid path");const body=await readFile(file);res.writeHead(200,{"content-type":types[extname(file)]||"application/octet-stream"});res.end(body)}catch{res.writeHead(404);res.end("Not found")}});
+await new Promise(r=>server.listen(4176,"127.0.0.1",r));let browser;
+try{browser=await chromium.launch({headless:true,args:["--enable-webgl","--ignore-gpu-blocklist","--use-gl=angle","--use-angle=swiftshader"]});const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});const errors=[];page.on("pageerror",e=>errors.push(e.message));await page.goto("http://127.0.0.1:4176/scene-studio.html");await page.waitForTimeout(250);assert.notEqual(await page.locator("#sceneCanvas").evaluate(el=>el.width),0);await page.getByRole("button",{name:"＋ Sphere"}).click();assert.equal(await page.locator("#objectList .object").count(),3);await page.locator("#objectName").fill("Test sphere");await page.locator("#px").fill("2");await page.locator("#px").dispatchEvent("input");assert.equal(await page.locator("#objectName").inputValue(),"Test sphere");const [scene]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Save project"}).click()]);assert.match(scene.suggestedFilename(),/opencreative-scene\\.ocscene/);const [png]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Export PNG"}).click()]);assert.match(png.suggestedFilename(),/opencreative-scene\\.png/);assert.deepEqual(errors,[]);console.log("Scene Studio browser smoke test: PASS (WebGL, 390px viewport, object editing and exports)")}
+finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
