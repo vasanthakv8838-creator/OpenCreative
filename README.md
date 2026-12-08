@@ -102,9 +102,9 @@ Good first contributions include improving documentation, testing a tool in anot
 
 Open `creative-workbench.html` from the studio home to use the local-first Creative Canvas:
 
-- **2D Composer:** combine imported images, editable text and rectangle layers on a configurable canvas; drag layers to position them, reorder, duplicate, hide, delete and adjust opacity, color and text size.
+- **2D Composer:** combine imported images, editable text and rectangle layers on a configurable canvas; drag layers to position them, reorder, duplicate, hide, delete and adjust opacity, blend modes, brightness, contrast, saturation, blur, color and text size.
 - **Moodboard:** collect local reference images and attach notes to each item.
-- **Portable projects:** export and reopen editable JSON projects with embedded image data; export final compositions as PNG. Projects are also autosaved in the current browser when storage allows.
+- **Portable projects:** export and reopen editable JSON projects with embedded image data; export final compositions as PNG. Projects are also autosaved in the current browser when storage allows. The page is included in the service-worker app shell for offline reopening after it has been cached.
 - **Limits:** image imports are capped at 15 MB per file, project imports at 40 MB, and canvas dimensions at 4,096 × 4,096. This is a focused 2D compositor and reference board, not yet a full professional photo editor, 3D scene editor or AI generator. It does not upload user files or include cloud collaboration.
 
 ## Productivity Workspace
