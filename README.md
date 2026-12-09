@@ -1,21 +1,25 @@
 # OpenCreative
 
-**A free, independent, open-source creative workspace.**
+**A free, independent, open-source, local-first creative and productivity workspace.**
 
-OpenCreative is an early browser-based MVP that brings together practical starter tools for image drawing, vector graphics, video preview, audio recording and PDF viewing. The long-term goal is a modular creative suite spanning the wider creative workflow.
+OpenCreative is a browser-based suite that combines creative editors, a local productivity workspace, document/spreadsheet interoperability, and independent portal tools. Capabilities vary by tool and browser; this is an actively developed project, not a complete replacement for professional desktop suites.
 
 > OpenCreative is an independent project. It is not Adobe software, is not affiliated with Adobe, and does not contain Adobe source code or proprietary assets.
 
-## What's included in v0.1.0
+## What's implemented
 
-| Tool | Current capabilities |
+| Area | Current capabilities |
 | --- | --- |
-| Pixel Studio | Open an image, draw, erase, add lines and shapes, add text, export PNG |
-| Vector Studio | Create SVG rectangles, ellipses, lines and text; export SVG |
-| Video Studio | Preview a local video and attempt an in/out trim export as WebM where browser support permits |
-| Audio Studio | Record microphone audio locally and download a WebM recording |
-| PDF Desk | Preview a local PDF using the browser's built-in viewer |
-| Project Vault | Save and reopen vector projects as portable JSON |
+| Creative Canvas | Layered 2D composition, moodboards, portable projects and PNG export |
+| Creative Studio Pro | Local layered raster editing, paint/shape/text tools, adjustments, undo/redo and portable projects |
+| 3D Scene Studio | WebGL primitive-based scene blockout, transforms, materials and portable scenes |
+| Video Studio | Multitrack local video/audio timeline, trimming, title overlays, portable projects and WebM export where supported |
+| Productivity Workspace | Writer, multi-sheet spreadsheet, tasks, notes, calendar, forms and local backup |
+| Office interoperability | DOCX import/export and XLSX multi-worksheet import/export with documented format limitations |
+| Portal | Local drafts/contacts, calendar export, backup tools and RSS/Atom reader |
+| Starter tools | Pixel/vector tools, audio recording and local PDF viewing |
+
+This is an evolving feature set. See the sections below for per-tool limits, supported formats and browser caveats.
 
 ## Run locally
 
