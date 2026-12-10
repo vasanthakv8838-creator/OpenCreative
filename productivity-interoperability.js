@@ -545,13 +545,15 @@
     assert(window.OpenCreativeSheets.formatNumber(0.125, "percent") === "12.50%" &&
       window.OpenCreativeSheets.formatNumber(1250.5, "currency").includes("₹"),
       "Displays percentage and Indian rupee formats in the sheet grid.");
+    const originalWorkbook = window.OpenCreativeSheets.getWorkbook();
     window.OpenCreativeSheets.setWorkbook([{name:"CSV safety",cells:[["=1+2","+SUM(1,2)","-cmd","@SUM(1,2)","-12.5",'plain "quoted"']]}]);
     const safeCsv = window.OpenCreativeSheets.serializeCsv();
     assert(safeCsv.includes('"3"') && safeCsv.includes('"' + "'+SUM(1,2)" + '"') &&
       safeCsv.includes('"' + "'-cmd" + '"') && safeCsv.includes('"' + "'@SUM(1,2)" + '"') &&
       safeCsv.includes('"-12.5"') && safeCsv.includes('"plain ""quoted"""'),
       "CSV export writes calculated formula results, neutralizes formula-like text values and correctly quotes delimiters and quotes.");
-    const originalWorkbook = window.OpenCreativeSheets.getWorkbook();
+    window.OpenCreativeSheets.setWorkbook(originalWorkbook);
+
     window.OpenCreativeSheets.setWorkbook([{name:"Formula error checks",cells:[["#DIV/0!","=1/0","=A1+2","=SUM(A1:A1)"]],styles:{}}]);
     assert(window.OpenCreativeSheets.evaluateCell(0,1) === "#DIV/0!" &&
       window.OpenCreativeSheets.evaluateCell(0,2) === "#DIV/0!" &&
