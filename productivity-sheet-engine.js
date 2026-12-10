@@ -209,6 +209,11 @@ const deleteWorksheet = () => {if(data.sheets.length===1){alert("A workbook must
 const applyStyle = patch => {const s=activeSheet(),key=selectedCell.r+":"+selectedCell.c;s.styles[key]={...(s.styles[key]||{}),...patch};saveActive();renderSheet();};
 const sortSelectedColumn = () => {const s=activeSheet(),c=selectedCell.c,decorated=s.cells.map((row,i)=>({row,index:i,style:Object.fromEntries(Object.entries(s.styles).filter(([k])=>k.startsWith(i+":")).map(([k,v])=>[k.slice(k.indexOf(":")+1),v]))}));sortDescending=!sortDescending;decorated.sort((a,b)=>{const x=cellSort(a.row[c],a.index),y=cellSort(b.row[c],b.index);return (x<y?-1:x>y?1:a.index-b.index)*(sortDescending?-1:1);});s.cells=decorated.map(x=>x.row);s.styles={};decorated.forEach((item,r)=>Object.entries(item.style).forEach(([col,st])=>s.styles[r+":"+col]=st));saveActive();renderSheet();};
 const cellSort = (row,index) => {const raw=String(row[selectedCell.c]??"");const v=raw.startsWith("=")?cellValue(index,selectedCell.c):raw;const n=Number(v);return String(v).trim()!==""&&Number.isFinite(n)?n:String(v).toLowerCase();};
+const csvSerialize = (cells, evaluate) => cells.map((row,r) => row.map((raw,c) => {
+  const value = String(String(raw ?? "").startsWith("=") ? evaluate(r,c) : raw ?? "");
+  const safe = /^[=+@\t\r]/.test(value) || /^-[^0-9.]/.test(value) ? "'" + value : value;
+  return '"' + safe.replace(/"/g,'""') + '"';
+}).join(",")).join("\r\n");
 const bind = () => {
   byId("addWorksheet").onclick=addWorksheet;byId("deleteWorksheet").onclick=deleteWorksheet;
   byId("renameWorksheet").onclick=()=>{const name=prompt("Worksheet name",activeSheet().name);if(name&&name.trim()){activeSheet().name=name.trim().slice(0,31);persist();renderSheet();}};
@@ -228,11 +233,11 @@ const bind = () => {
   byId("addCol").onclick=()=>{activeSheet().cells.forEach(r=>r.push(""));saveActive();renderSheet();};
   const oldCsv=byId("csvFile").onchange;
   byId("csvFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const parsed=csvParse(await f.text());if(!parsed.length)throw Error("No rows found");const ncols=Math.max(1,...parsed.map(r=>r.length));activeSheet().cells=parsed.map(r=>Array.from({length:ncols},(_,i)=>r[i]||""));activeSheet().styles={};saveActive();renderSheet();}catch(err){alert("Could not import CSV: "+err.message);}e.target.value="";};
-  byId("csvExport").onclick=()=>{const csv=activeSheet().cells.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\r\n");download((activeSheet().name||"sheet")+".csv",csv,"text/csv;charset=utf-8");};
+  byId("csvExport").onclick=()=>{const csv=csvSerialize(activeSheet().cells,(r,c)=>cellValue(r,c));download((activeSheet().name||"sheet")+".csv",csv,"text/csv;charset=utf-8");};
 };
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{bind();renderSheet();},{once:true});else{bind();renderSheet();}
 window.OpenCreativeSheets={
-  numberFormats,normalizeNumberFormat,formatNumber,
+  numberFormats,normalizeNumberFormat,formatNumber,serializeCsv:()=>csvSerialize(activeSheet().cells,(r,c)=>cellValue(r,c)),
   getWorkbook:()=>data.sheets.map(s=>({name:s.name,cells:s.cells,styles:s.styles})),
   evaluateCell:(r,c)=>cellValue(Number(r),Number(c)),
   setWorkbook:sheets=>{if(!Array.isArray(sheets)||!sheets.length)throw Error("Workbook needs at least one sheet");data.sheets=sheets.map((s,i)=>({id:"import-"+i+"-"+Date.now(),name:String(s.name||"Sheet"+(i+1)).slice(0,31),cells:s.cells,styles:s.styles||{}}));activeSheetId=data.sheets[0].id;syncSheet();persist();renderSheet();},
