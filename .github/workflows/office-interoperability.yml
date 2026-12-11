@@ -9,6 +9,7 @@ on:
       - "video-studio.html"
       - "storyboard-studio.html"
       - "tests/storyboard-studio.test.mjs"
+      - "tests/run-storyboard-studio.mjs"
       - "tests/video-studio.test.mjs"
       - "tests/run-video-studio.mjs"
       - "tests/studio-pro.test.mjs"
@@ -74,6 +75,8 @@ jobs:
         run: node tests/run-scene-studio.mjs
       - name: Run Video Studio browser smoke test
         run: node tests/run-video-studio.mjs
+      - name: Run Storyboard Studio browser smoke test
+        run: node tests/run-storyboard-studio.mjs
       - name: Run Creative Canvas browser smoke test
         run: node tests/run-creative-workbench.mjs
       - name: Run Office regression tests
