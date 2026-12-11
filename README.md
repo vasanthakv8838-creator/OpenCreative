@@ -199,3 +199,16 @@ The GitHub Actions workflow **Creative Canvas and Office regression** completed 
 - DOCX/XLSX Office interoperability regression tests
 
 This result confirms the automated Chromium checks for that commit only. It is not a physical-device test and does not certify iPhone Safari, other browsers, every device, or every workflow. See the [workflow run and job details](https://github.com/vasanthakv8838-creator/OpenCreative/actions/runs/48537570074) for the recorded result.
+
+
+## Unified Studio Hub
+
+Open `studio-hub.html` from the home screen to use the local-first project organizer:
+
+- Create projects with editable names, descriptions and notes.
+- Import local image, video, audio, PDF and SVG assets into a browser-local library; link assets to projects.
+- Duplicate and delete projects without deleting their linked library assets.
+- Export a portable `.ocproject` bundle containing project notes and linked assets, or export a complete workspace backup as JSON.
+- Import an exported project bundle into another browser profile or device.
+
+The Hub stores data in this browser's localStorage. It is not cloud sync, collaboration, or a replacement for each editor's own native project format. Current limits are 8 MB per asset, 80 library assets and approximately 20 MB total saved data. Export backups regularly; browser storage can be cleared by the user or browser. No selected files are uploaded to an OpenCreative server.
