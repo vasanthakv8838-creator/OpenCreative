@@ -185,3 +185,17 @@ OpenCreative is being developed as an integrated, local-first creative workspace
 ## Multitrack Video Studio
 
 Open `video-studio.html` for the local-first multitrack video editor. It imports local video and audio files, supports multiple clips on video/audio lanes, clip reordering, in/out trimming, per-clip volume and fit mode, title overlays, 720p/1080p/square/portrait output canvases, portable `.ocvideo` project files with embedded local media, and WebM export through the browser's MediaRecorder/Web Audio APIs. Limits are 40 MB per imported asset, 100 MB per portable project and 40 clips per track. The export uses browser-supported WebM codecs and performance; verify the downloaded file and retain originals. This is an early timeline editor, not yet a professional nonlinear editor: it does not currently include transitions, keyframe animation, advanced color grading, proxy media, native project interchange or guaranteed iOS/Safari export. Local media is processed in the browser and is not uploaded to an OpenCreative server.
+
+
+## Latest verified browser test run
+
+The GitHub Actions workflow **Creative Canvas and Office regression** completed successfully on 10 December 2026 (run #65, commit `d90a496dd6337e7056cfbd9312e1cd22833e5e07`). The run used headless Chromium on an Ubuntu 24.04 GitHub-hosted runner. All listed checks passed:
+
+- Productivity workspace and Creative Canvas syntax/unit checks
+- Creative Studio Pro browser smoke test
+- 3D Scene Studio browser smoke test
+- Multitrack Video Studio browser smoke test
+- Creative Canvas browser smoke test
+- DOCX/XLSX Office interoperability regression tests
+
+This result confirms the automated Chromium checks for that commit only. It is not a physical-device test and does not certify iPhone Safari, other browsers, every device, or every workflow. See the [workflow run and job details](https://github.com/vasanthakv8838-creator/OpenCreative/actions/runs/48537570074) for the recorded result.
