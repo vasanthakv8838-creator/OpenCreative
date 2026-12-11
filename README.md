@@ -185,3 +185,16 @@ OpenCreative is being developed as an integrated, local-first creative workspace
 ## Multitrack Video Studio
 
 Open `video-studio.html` for the local-first multitrack video editor. It imports local video and audio files, supports multiple clips on video/audio lanes, clip reordering, in/out trimming, per-clip volume and fit mode, title overlays, 720p/1080p/square/portrait output canvases, portable `.ocvideo` project files with embedded local media, and WebM export through the browser's MediaRecorder/Web Audio APIs. Limits are 40 MB per imported asset, 100 MB per portable project and 40 clips per track. The export uses browser-supported WebM codecs and performance; verify the downloaded file and retain originals. This is an early timeline editor, not yet a professional nonlinear editor: it does not currently include transitions, keyframe animation, advanced color grading, proxy media, native project interchange or guaranteed iOS/Safari export. Local media is processed in the browser and is not uploaded to an OpenCreative server.
+
+
+## Unified Studio Hub
+
+Open `studio-hub.html` from the home screen to use the local-first project organizer:
+
+- Create projects with editable names, descriptions and notes.
+- Import local image, video, audio, PDF and SVG assets into a browser-local library; link assets to projects.
+- Duplicate and delete projects without deleting their linked library assets.
+- Export a portable `.ocproject` bundle containing project notes and linked assets, or export a complete workspace backup as JSON.
+- Import an exported project bundle into another browser profile or device.
+
+The Hub stores data in this browser's localStorage. It is not cloud sync, collaboration, or a replacement for each editor's own native project format. The current limits are 8 MB per asset, 80 library assets and approximately 20 MB total saved data. Export backups regularly; browser storage can be cleared by the user or browser. No selected files are uploaded to an OpenCreative server.
