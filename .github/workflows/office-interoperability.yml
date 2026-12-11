@@ -7,6 +7,8 @@ on:
       - "studio-pro.html"
       - "scene-studio.html"
       - "video-studio.html"
+      - "storyboard-studio.html"
+      - "tests/storyboard-studio.test.mjs"
       - "tests/video-studio.test.mjs"
       - "tests/run-video-studio.mjs"
       - "tests/studio-pro.test.mjs"
@@ -59,7 +61,7 @@ jobs:
       - name: Check workspace and Creative Canvas syntax and unit tests
         run: |
           node --check productivity-backup.js
-          node --test tests/productivity-backup.test.mjs tests/creative-workbench.test.mjs tests/studio-pro.test.mjs tests/studio-scene.test.mjs tests/video-studio.test.mjs
+          node --test tests/productivity-backup.test.mjs tests/creative-workbench.test.mjs tests/studio-pro.test.mjs tests/studio-scene.test.mjs tests/video-studio.test.mjs tests/storyboard-studio.test.mjs
       - name: Install Playwright
         run: npm install --no-save --no-package-lock playwright@1.56.1
       - name: Install Chromium
