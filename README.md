@@ -199,3 +199,16 @@ The GitHub Actions workflow **Creative Canvas and Office regression** completed 
 - DOCX/XLSX Office interoperability regression tests
 
 This result confirms the automated Chromium checks for that commit only. It is not a physical-device test and does not certify iPhone Safari, other browsers, every device, or every workflow. See the [workflow run and job details](https://github.com/vasanthakv8838-creator/OpenCreative/actions/runs/48537570074) for the recorded result.
+
+
+## Storyboard & Continuity Studio
+
+Open `storyboard-studio.html` from the home screen to plan a production shot by shot:
+
+- Create reorderable shot cards with reference images, action descriptions, framing, lens, camera movement and duration.
+- Maintain a production bible for characters, locations and props, with visual descriptions and continuity rules.
+- Run continuity checks for missing locations, character/prop references, action descriptions and continuity notes.
+- Export and import portable `.ocstory` project files, export a shot-list CSV, and print the storyboard or production breakdown to PDF using the browser print dialog.
+- Work locally in the browser; reference images are embedded in the exported project.
+
+This is a production-planning and storyboard tool, not an AI image/video generator or a 3D character-pose engine. Reference images are limited to 4 MB each; project import is limited to 18 MB. Export backups regularly. No cloud sync is included.
