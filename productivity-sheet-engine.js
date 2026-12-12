@@ -232,7 +232,7 @@ const bind = () => {
   byId("addRow").onclick=()=>{activeSheet().cells.push(Array(cols).fill(""));saveActive();renderSheet();};
   byId("addCol").onclick=()=>{activeSheet().cells.forEach(r=>r.push(""));saveActive();renderSheet();};
   const oldCsv=byId("csvFile").onchange;
-  byId("csvFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const parsed=csvParse(await f.text());if(!parsed.length)throw Error("No rows found");const ncols=Math.max(1,...parsed.map(r=>r.length));activeSheet().cells=parsed.map(r=>Array.from({length:ncols},(_,i)=>r[i]||""));activeSheet().styles={};saveActive();renderSheet();}catch(err){alert("Could not import CSV: "+err.message);}e.target.value="";};
+  byId("csvFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(!window.confirm("Importing this CSV will replace the currently selected worksheet and its cell formatting. Export a workbook backup first if you want to keep it. Continue?"))return;const parsed=csvParse(await f.text());if(!parsed.length)throw Error("No rows found");const ncols=Math.max(1,...parsed.map(r=>r.length));activeSheet().cells=parsed.map(r=>Array.from({length:ncols},(_,i)=>r[i]||""));activeSheet().styles={};saveActive();renderSheet();}catch(err){alert("Could not import CSV: "+err.message);}finally{e.target.value="";}};
   byId("csvExport").onclick=()=>{const csv=csvSerialize(activeSheet().cells,(r,c)=>cellValue(r,c));download((activeSheet().name||"sheet")+".csv",csv,"text/csv;charset=utf-8");};
 };
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{bind();renderSheet();},{once:true});else{bind();renderSheet();}
