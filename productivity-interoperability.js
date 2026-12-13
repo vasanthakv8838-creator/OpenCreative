@@ -237,7 +237,7 @@
   };
   const cleanImportedHtml = (html) => {
     const parsed = new DOMParser().parseFromString(html, "text/html");
-    const allowed = new Set(["P","H1","H2","H3","H4","H5","H6","BR","STRONG","B","EM","I","U","UL","OL","LI","BLOCKQUOTE","TABLE","THEAD","TBODY","TFOOT","TR","TD","TH"]);
+    const allowed = new Set(["P","H1","H2","H3","H4","H5","H6","BR","STRONG","B","EM","I","U","UL","OL","LI","BLOCKQUOTE","TABLE","THEAD","TBODY","TFOOT","TR","TD","TH","A"]);
     const cleanNode = (node) => {
       if (node.nodeType === Node.TEXT_NODE) return document.createTextNode(node.nodeValue || "");
       if (node.nodeType !== Node.ELEMENT_NODE) return null;
@@ -247,6 +247,14 @@
         return fragment;
       }
       const el = document.createElement(node.tagName.toLowerCase());
+      if (node.tagName === "A") {
+        const rawHref = node.getAttribute("href") || "";
+        try {
+          const parsedUrl = new URL(rawHref, document.baseURI);
+          if (["https:", "http:", "mailto:"].includes(parsedUrl.protocol)) el.setAttribute("href", parsedUrl.href);
+        } catch (_) { /* Keep anchor text, but discard an invalid destination. */ }
+        el.setAttribute("rel", "noopener noreferrer");
+      }
       [...node.childNodes].forEach(child => { const c = cleanNode(child); if (c) el.append(c); });
       return el;
     };
@@ -668,6 +676,10 @@
     assert(window.OpenCreativeSheets.evaluateCell(0,0)==="#CYCLE" && window.OpenCreativeSheets.evaluateCell(0,1)==="#CYCLE" && window.OpenCreativeSheets.evaluateCell(0,2)==="#CYCLE","Direct, indirect and dependent circular references return #CYCLE without unbounded recursion.");
     window.OpenCreativeSheets.setWorkbook(cycleWorkbook);
     window.OpenCreativeSheets.setWorkbook(errorLiteralWorkbook);
+    const safeLinkHtml = cleanImportedHtml('<p><a href="https://example.org/docs" target="_blank">Reference</a> <a href="javascript:alert(1)">Unsafe</a></p>');
+    const safeLinkDoc = new DOMParser().parseFromString(safeLinkHtml, "text/html");
+    assert(safeLinkDoc.querySelector('a[href="https://example.org/docs"]')?.textContent === "Reference" && safeLinkDoc.querySelector("a[href^=javascript]") === null,
+      "DOCX HTML sanitization preserves safe HTTP(S) hyperlinks and removes unsafe link destinations.");
     const sampleHtml = '<h1>Regression heading</h1><p><strong>Bold text</strong> and <em>italic text</em>.</p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>Apples</td><td>3</td></tr></tbody></table>';
     const docx = await buildDocxBlob(sampleHtml);
     const validDocxAudit = await inspectOfficeArchive(await docx.arrayBuffer(), "docx");
