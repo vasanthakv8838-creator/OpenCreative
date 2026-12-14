@@ -214,3 +214,8 @@ Open `storyboard-studio.html` from the home screen to plan a production shot by 
 - Work locally in the browser; reference images are embedded in the exported project.
 
 This is a production-planning and storyboard tool, not an AI image/video generator or a 3D character-pose engine. Reference images are limited to 4 MB each; project import is limited to 18 MB. Export backups regularly. No cloud sync is included.
+
+
+### DOCX hyperlink export
+
+Writer exports safe external HTTP(S) and `mailto:` hyperlinks as Word hyperlink elements backed by external relationships in the DOCX package. Invalid or unsupported destinations are exported as visible link text without an active destination. DOCX import preserves safe HTTP(S), HTTP and `mailto:` links; internal Word bookmarks and complete hyperlink formatting round-tripping are not currently guaranteed.
