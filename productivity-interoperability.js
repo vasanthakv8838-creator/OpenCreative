@@ -130,7 +130,8 @@
   };
   const docStatus = (text) => { const el = document.getElementById("docStatus"); if (el) el.textContent = text; };
   const xmlEscape = (s) => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
-  const wordInline = (node, props = {}) => {
+  let activeDocxLinkContext = null;
+  const wordInline = (node, props = {}, linkContext = activeDocxLinkContext) => {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.nodeValue || "";
       if (!text) return "";
@@ -148,7 +149,21 @@
     if (tag === "b" || tag === "strong") next.bold = true;
     if (tag === "i" || tag === "em") next.italic = true;
     if (tag === "u") next.underline = true;
-    return [...node.childNodes].map(child => wordInline(child, next)).join("");
+    if (tag === "a") {
+      const rawHref = node.getAttribute("href") || "";
+      let target = "";
+      try {
+        const parsed = new URL(rawHref, document.baseURI);
+        if (["http:", "https:", "mailto:"].includes(parsed.protocol)) target = parsed.href;
+      } catch (_) { /* Export link text without an unsafe or invalid destination. */ }
+      if (target && linkContext) {
+        const id = "rIdHyperlink" + (++linkContext.nextId);
+        linkContext.relationships.push({id, target});
+        const runs = [...node.childNodes].map(child => wordInline(child, next, linkContext)).join("");
+        return '<w:hyperlink r:id="' + id + '" w:history="1">' + runs + "</w:hyperlink>";
+      }
+    }
+    return [...node.childNodes].map(child => wordInline(child, next, linkContext)).join("");
   };
   const cellNodeBlocks = (node, isHeader) => {
     if (node.nodeType === Node.TEXT_NODE) {
@@ -209,13 +224,16 @@
   const buildDocxBlob = async html => {
     await ensure(["jszip"]);
     const parsed = new DOMParser().parseFromString(String(html || ""), "text/html");
+    const linkContext = {nextId:0, relationships:[]};
+    activeDocxLinkContext = linkContext;
     const body = [...parsed.body.childNodes].map(n => {
       if (n.nodeType === Node.TEXT_NODE) return "<w:p><w:r><w:t>" + xmlEscape(n.nodeValue) + "</w:t></w:r></w:p>";
       if (n.nodeType === Node.ELEMENT_NODE) return blockXml(n);
       return "";
     }).join("") || "<w:p/>";
+    activeDocxLinkContext = null;
     const documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
-      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body +
+      '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' + body +
       '<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>';
     const headingSizes = [32, 28, 24, 22, 20, 18];
     const headingStyles = headingSizes.map((size, index) => '<w:style w:type="paragraph" w:styleId="Heading' + (index + 1) + '"><w:name w:val="heading ' + (index + 1) + '"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:sz w:val="' + size + '"/></w:rPr></w:style>').join("");
@@ -223,7 +241,10 @@
     const zip = new JSZip();
     zip.file("[Content_Types].xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>');
     zip.file("_rels/.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
-    zip.file("word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+    const hyperlinkRelationships = linkContext.relationships.map(link =>
+      '<Relationship Id="' + link.id + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + xmlEscape(link.target) + '" TargetMode="External"/>'
+    ).join("");
+    zip.file("word/_rels/document.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' + hyperlinkRelationships + '</Relationships>');
     zip.file("word/document.xml", documentXml);
     zip.file("word/styles.xml", stylesXml);
     return zip.generateAsync({type:"blob", mimeType:"application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression:"DEFLATE", compressionOptions:{level:6}});
@@ -680,11 +701,19 @@
     const safeLinkDoc = new DOMParser().parseFromString(safeLinkHtml, "text/html");
     assert(safeLinkDoc.querySelector('a[href="https://example.org/docs"]')?.textContent === "Reference" && safeLinkDoc.querySelector("a[href^=javascript]") === null,
       "DOCX HTML sanitization preserves safe HTTP(S) hyperlinks and removes unsafe link destinations.");
-    const sampleHtml = '<h1>Regression heading</h1><p><strong>Bold text</strong> and <em>italic text</em>.</p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>Apples</td><td>3</td></tr></tbody></table>';
+    const sampleHtml = '<h1>Regression heading</h1><p><strong>Bold text</strong> and <em>italic text</em>. <a href="https://example.org/guide">External guide</a> <a href="javascript:alert(1)">Unsafe destination</a> <a href="mailto:team@example.org">Email team</a></p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>Apples</td><td>3</td></tr></tbody></table>';
     const docx = await buildDocxBlob(sampleHtml);
-    const validDocxAudit = await inspectOfficeArchive(await docx.arrayBuffer(), "docx");
+    const docxBytes = await docx.arrayBuffer();
+    const validDocxAudit = await inspectOfficeArchive(docxBytes, "docx");
     assert(validDocxAudit.entries >= 4 && validDocxAudit.uncompressedBytes > 0, "DOCX archive preflight accepts a valid generated document.");
-    const converted = await convertDocxBuffer(await docx.arrayBuffer());
+    const docxZip = await JSZip.loadAsync(docxBytes);
+    const exportedDocumentXml = await docxZip.file("word/document.xml").async("string");
+    const exportedRelationshipsXml = await docxZip.file("word/_rels/document.xml.rels").async("string");
+    assert(exportedDocumentXml.includes("<w:hyperlink r:id=") && exportedRelationshipsXml.includes('Target="https://example.org/guide"') && exportedRelationshipsXml.includes('TargetMode="External"'),
+      "DOCX export writes external hyperlink elements and matching package relationships.");
+    assert(exportedDocumentXml.includes("External guide") && exportedRelationshipsXml.includes('Target="mailto:team@example.org"') && !exportedRelationshipsXml.includes("javascript:"),
+      "DOCX export preserves safe link text and mailto targets while excluding unsafe destinations.");
+    const converted = await convertDocxBuffer(docxBytes);
     const doc = new DOMParser().parseFromString(converted.html, "text/html");
     assert(!!doc.querySelector("h1"), "DOCX export/import preserves a heading.");
     assert(!!doc.querySelector("strong") && !!doc.querySelector("em"), "DOCX export/import preserves basic emphasis.");
