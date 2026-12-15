@@ -270,10 +270,16 @@
       const el = document.createElement(node.tagName.toLowerCase());
       if (node.tagName === "A") {
         const rawHref = node.getAttribute("href") || "";
-        try {
-          const parsedUrl = new URL(rawHref, document.baseURI);
-          if (["https:", "http:", "mailto:"].includes(parsedUrl.protocol)) el.setAttribute("href", parsedUrl.href);
-        } catch (_) { /* Keep anchor text, but discard an invalid destination. */ }
+        // Preserve local fragment links as fragments; resolving them against the app URL
+        // would silently turn document bookmarks into links to the workspace page.
+        if (/^#[A-Za-z0-9_.:-]{1,255}$/.test(rawHref)) {
+          el.setAttribute("href", rawHref);
+        } else {
+          try {
+            const parsedUrl = new URL(rawHref, document.baseURI);
+            if (["https:", "http:", "mailto:"].includes(parsedUrl.protocol)) el.setAttribute("href", parsedUrl.href);
+          } catch (_) { /* Keep anchor text, but discard an invalid destination. */ }
+        }
         el.setAttribute("rel", "noopener noreferrer");
       }
       [...node.childNodes].forEach(child => { const c = cleanNode(child); if (c) el.append(c); });
@@ -701,6 +707,10 @@
     const safeLinkDoc = new DOMParser().parseFromString(safeLinkHtml, "text/html");
     assert(safeLinkDoc.querySelector('a[href="https://example.org/docs"]')?.textContent === "Reference" && safeLinkDoc.querySelector("a[href^=javascript]") === null,
       "DOCX HTML sanitization preserves safe HTTP(S) hyperlinks and removes unsafe link destinations.");
+    const bookmarkHtml = cleanImportedHtml('<p><a href="#chapter_2">Jump to chapter</a></p>');
+    const bookmarkDoc = new DOMParser().parseFromString(bookmarkHtml, "text/html");
+    assert(bookmarkDoc.querySelector('a[href="#chapter_2"]')?.textContent === "Jump to chapter",
+      "DOCX HTML sanitization preserves valid internal bookmark fragments without converting them to workspace URLs.");
     const sampleHtml = '<h1>Regression heading</h1><p><strong>Bold text</strong> and <em>italic text</em>. <a href="https://example.org/guide">External guide</a> <a href="javascript:alert(1)">Unsafe destination</a> <a href="mailto:team@example.org">Email team</a></p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>Apples</td><td>3</td></tr></tbody></table>';
     const docx = await buildDocxBlob(sampleHtml);
     const docxBytes = await docx.arrayBuffer();
