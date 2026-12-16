@@ -723,7 +723,7 @@
     const bookmarkDoc = new DOMParser().parseFromString(bookmarkHtml, "text/html");
     assert(bookmarkDoc.querySelector('a[href="#chapter_2"]')?.textContent === "Jump to chapter",
       "DOCX HTML sanitization preserves valid internal bookmark fragments without converting them to workspace URLs.");
-    const sampleHtml = '<h1>Regression heading</h1><p><strong>Bold text</strong> and <em>italic text</em>. <a href="https://example.org/guide">External guide</a> <a href="javascript:alert(1)">Unsafe destination</a> <a href="mailto:team@example.org">Email team</a></p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>Apples</td><td>3</td></tr></tbody></table>';
+    const sampleHtml = '<h1 id="chapter_2">Regression heading</h1><p><a href="#chapter_2">Jump to chapter</a> <strong>Bold text</strong> and <em>italic text</em>. <a href="https://example.org/guide">External guide</a> <a href="javascript:alert(1)">Unsafe destination</a> <a href="mailto:team@example.org">Email team</a></p><table><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>Apples</td><td>3</td></tr></tbody></table>';
     const docx = await buildDocxBlob(sampleHtml);
     const docxBytes = await docx.arrayBuffer();
     const validDocxAudit = await inspectOfficeArchive(docxBytes, "docx");
@@ -733,6 +733,8 @@
     const exportedRelationshipsXml = await docxZip.file("word/_rels/document.xml.rels").async("string");
     assert(exportedDocumentXml.includes("<w:hyperlink r:id=") && exportedRelationshipsXml.includes('Target="https://example.org/guide"') && exportedRelationshipsXml.includes('TargetMode="External"'),
       "DOCX export writes external hyperlink elements and matching package relationships.");
+    assert(exportedDocumentXml.includes('<w:bookmarkStart w:id="1" w:name="chapter_2"/>') && exportedDocumentXml.includes('<w:bookmarkEnd w:id="1"/>') && exportedDocumentXml.includes('<w:hyperlink w:anchor="chapter_2"'),
+      "DOCX export writes matching internal bookmark targets and anchor hyperlinks without external relationships.");
     assert(exportedDocumentXml.includes("External guide") && exportedRelationshipsXml.includes('Target="mailto:team@example.org"') && !exportedRelationshipsXml.includes("javascript:"),
       "DOCX export preserves safe link text and mailto targets while excluding unsafe destinations.");
     const converted = await convertDocxBuffer(docxBytes);
