@@ -151,6 +151,10 @@
     if (tag === "u") next.underline = true;
     if (tag === "a") {
       const rawHref = node.getAttribute("href") || "";
+      const runs = [...node.childNodes].map(child => wordInline(child, next, linkContext)).join("");
+      if (linkContext && /^#[A-Za-z0-9_.:-]{1,255}$/.test(rawHref)) {
+        return '<w:hyperlink w:anchor="' + xmlEscape(rawHref.slice(1)) + '" w:history="1">' + runs + "</w:hyperlink>";
+      }
       let target = "";
       try {
         const parsed = new URL(rawHref, document.baseURI);
@@ -159,9 +163,9 @@
       if (target && linkContext) {
         const id = "rIdHyperlink" + (++linkContext.nextId);
         linkContext.relationships.push({id, target});
-        const runs = [...node.childNodes].map(child => wordInline(child, next, linkContext)).join("");
         return '<w:hyperlink r:id="' + id + '" w:history="1">' + runs + "</w:hyperlink>";
       }
+      return runs;
     }
     return [...node.childNodes].map(child => wordInline(child, next, linkContext)).join("");
   };
@@ -224,11 +228,19 @@
   const buildDocxBlob = async html => {
     await ensure(["jszip"]);
     const parsed = new DOMParser().parseFromString(String(html || ""), "text/html");
-    const linkContext = {nextId:0, relationships:[]};
+    const linkContext = {nextId:0, nextBookmarkId:0, relationships:[]};
     activeDocxLinkContext = linkContext;
     const body = [...parsed.body.childNodes].map(n => {
       if (n.nodeType === Node.TEXT_NODE) return "<w:p><w:r><w:t>" + xmlEscape(n.nodeValue) + "</w:t></w:r></w:p>";
-      if (n.nodeType === Node.ELEMENT_NODE) return blockXml(n);
+      if (n.nodeType === Node.ELEMENT_NODE) {
+        const content = blockXml(n);
+        const bookmark = n.getAttribute("id") || "";
+        if (/^[A-Za-z0-9_.:-]{1,255}$/.test(bookmark)) {
+          const id = ++linkContext.nextBookmarkId;
+          return '<w:bookmarkStart w:id="' + id + '" w:name="' + xmlEscape(bookmark) + '"/>' + content + '<w:bookmarkEnd w:id="' + id + '"/>';
+        }
+        return content;
+      }
       return "";
     }).join("") || "<w:p/>";
     activeDocxLinkContext = null;
