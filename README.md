@@ -219,3 +219,8 @@ This is a production-planning and storyboard tool, not an AI image/video generat
 ### DOCX hyperlink export
 
 Writer exports safe external HTTP(S) and `mailto:` hyperlinks as Word hyperlink elements backed by external relationships in the DOCX package. Invalid or unsupported destinations are exported as visible link text without an active destination. DOCX import also preserves syntactically valid local bookmark fragments (for example, `#chapter_2`) as fragments instead of rewriting them into links to the workspace page. Bookmark targets are not yet emitted during DOCX export, so internal bookmark navigation is not yet round-tripped.
+
+
+### DOCX internal bookmark export
+
+Writer exports safe internal fragment links (for example, `#chapter_2`) as WordprocessingML hyperlink anchors and emits matching `w:bookmarkStart` / `w:bookmarkEnd` targets for valid element IDs on top-level document blocks. These bookmarks are retained within the generated DOCX package and do not create external relationships. This is a focused subset of Word bookmark support; nested bookmark targets and full document-wide bookmark fidelity are not yet guaranteed.
