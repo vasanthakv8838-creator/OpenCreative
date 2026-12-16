@@ -235,9 +235,15 @@
       if (n.nodeType === Node.ELEMENT_NODE) {
         const content = blockXml(n);
         const bookmark = n.getAttribute("id") || "";
-        if (/^[A-Za-z0-9_.:-]{1,255}$/.test(bookmark)) {
-          const id = ++linkContext.nextBookmarkId;
-          return '<w:bookmarkStart w:id="' + id + '" w:name="' + xmlEscape(bookmark) + '"/>' + content + '<w:bookmarkEnd w:id="' + id + '"/>';
+        if (/^[A-Za-z0-9_.:-]{1,255}$/.test(bookmark) && content.startsWith("<w:p")) {
+          const paragraphOpenEnd = content.indexOf(">");
+          const paragraphClose = content.lastIndexOf("</w:p>");
+          if (paragraphOpenEnd >= 0 && paragraphClose > paragraphOpenEnd) {
+            const id = ++linkContext.nextBookmarkId;
+            const start = '<w:bookmarkStart w:id="' + id + '" w:name="' + xmlEscape(bookmark) + '"/>';
+            const end = '<w:bookmarkEnd w:id="' + id + '"/>';
+            return content.slice(0, paragraphOpenEnd + 1) + start + content.slice(paragraphOpenEnd + 1, paragraphClose) + end + content.slice(paragraphClose);
+          }
         }
         return content;
       }
