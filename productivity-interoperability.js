@@ -339,12 +339,44 @@
     });
     return parsed.body.innerHTML;
   };
+  const restoreDocxBookmarks = async (html, arrayBuffer) => {
+    await ensure(["jszip"]);
+    const zip = await JSZip.loadAsync(arrayBuffer, {checkCRC32:false});
+    const documentEntry = zip.file("word/document.xml");
+    if (!documentEntry) return html;
+    const xml = new DOMParser().parseFromString(await documentEntry.async("string"), "application/xml");
+    if (xml.querySelector("parsererror")) return html;
+    const paragraphs = [...xml.getElementsByTagNameNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main", "p")];
+    const targets = [];
+    for (const paragraph of paragraphs) {
+      const text = [...paragraph.getElementsByTagNameNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main", "t")]
+        .map(node => node.textContent || "").join("").replace(/\\s+/g, " ").trim();
+      if (!text) continue;
+      for (const marker of paragraph.getElementsByTagNameNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main", "bookmarkStart")) {
+        const name = marker.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main", "name") || marker.getAttribute("w:name") || "";
+        if (/^[A-Za-z][A-Za-z0-9_.:-]{0,254}$/.test(name)) targets.push({name, text});
+      }
+    }
+    if (!targets.length) return html;
+    const parsed = new DOMParser().parseFromString(String(html || ""), "text/html");
+    const used = new Set([...parsed.body.querySelectorAll("[id]")].map(node => node.id));
+    for (const target of targets) {
+      if (used.has(target.name)) continue;
+      const match = [...parsed.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li")].find(node =>
+        (node.textContent || "").replace(/\\s+/g, " ").trim() === target.text && !node.id);
+      if (!match) continue;
+      match.id = target.name;
+      used.add(target.name);
+    }
+    return parsed.body.innerHTML;
+  };
   const convertDocxBuffer = async arrayBuffer => {
     await inspectOfficeArchive(arrayBuffer, "docx");
     await ensure(["mammoth"]);
     const result = await mammoth.convertToHtml({arrayBuffer});
     const withHeaders = await restoreDocxHeaderCells(result.value, arrayBuffer);
-    return {html:cleanImportedHtml(withHeaders),messages:result.messages || []};
+    const withBookmarks = await restoreDocxBookmarks(withHeaders, arrayBuffer);
+    return {html:cleanImportedHtml(withBookmarks),messages:result.messages || []};
   };
   const importDocx = async (file) => {
     try {
