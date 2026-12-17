@@ -778,6 +778,7 @@
     const converted = await convertDocxBuffer(docxBytes);
     const doc = new DOMParser().parseFromString(converted.html, "text/html");
     assert(!!doc.querySelector("h1"), "DOCX export/import preserves a heading.");
+    assert(doc.querySelector("h1#chapter_2")?.textContent === "Regression heading", "DOCX import restores safe bookmark targets from Word bookmarkStart elements onto matching paragraph content.");
     assert(!!doc.querySelector("strong") && !!doc.querySelector("em"), "DOCX export/import preserves basic emphasis.");
     assert(doc.querySelectorAll("table tr").length === 2 && doc.querySelectorAll("th").length === 2, "DOCX export/import preserves a simple table and header cells.");
     return {passed:checks.length,checks};
