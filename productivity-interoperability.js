@@ -368,10 +368,12 @@
     const used = new Set([...parsed.body.querySelectorAll("[id]")].map(node => node.id));
     for (const target of targets) {
       if (used.has(target.name)) continue;
-      const match = [...parsed.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li")].find(node =>
+      const matches = [...parsed.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li")].filter(node =>
         (node.textContent || "").replace(/\\s+/g, " ").trim() === target.text && !node.id);
-      if (!match) continue;
-      match.id = target.name;
+      // Text alone cannot identify which repeated paragraph owns a bookmark.
+      // Leave ambiguous targets untouched rather than attaching links to the wrong section.
+      if (matches.length !== 1) continue;
+      matches[0].id = target.name;
       used.add(target.name);
     }
     return parsed.body.innerHTML;
@@ -787,6 +789,11 @@
     const doc = new DOMParser().parseFromString(converted.html, "text/html");
     assert(!!doc.querySelector("h1"), "DOCX export/import preserves a heading.");
     assert(doc.querySelector("h1#chapter_2")?.textContent === "Regression heading", "DOCX import restores safe bookmark targets from Word bookmarkStart elements onto matching paragraph content.");
+    const duplicateDocx = await buildDocxBlob('<p>Repeated section</p><p id="second_copy">Repeated section</p>');
+    const duplicateConverted = await convertDocxBuffer(await duplicateDocx.arrayBuffer());
+    const duplicateDoc = new DOMParser().parseFromString(duplicateConverted.html, "text/html");
+    assert(duplicateDoc.querySelectorAll('[id="second_copy"]').length === 0,
+      "DOCX import leaves bookmark targets unassigned when repeated paragraph text makes the destination ambiguous.");
     assert(!!doc.querySelector("strong") && !!doc.querySelector("em"), "DOCX export/import preserves basic emphasis.");
     assert(doc.querySelectorAll("table tr").length === 2 && doc.querySelectorAll("th").length === 2, "DOCX export/import preserves a simple table and header cells.");
     return {passed:checks.length,checks};
