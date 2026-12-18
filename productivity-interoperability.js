@@ -239,10 +239,16 @@
           const paragraphOpenEnd = content.indexOf(">");
           const paragraphClose = content.lastIndexOf("</w:p>");
           if (paragraphOpenEnd >= 0 && paragraphClose > paragraphOpenEnd) {
+            // WordprocessingML requires paragraph properties before range markers and runs.
+            const propertiesOpen = content.indexOf("<w:pPr>", paragraphOpenEnd + 1);
+            const propertiesClose = propertiesOpen >= 0 ? content.indexOf("</w:pPr>", propertiesOpen) : -1;
+            const markerOffset = propertiesClose >= 0 && propertiesClose < paragraphClose
+              ? propertiesClose + "</w:pPr>".length
+              : paragraphOpenEnd + 1;
             const id = ++linkContext.nextBookmarkId;
             const start = '<w:bookmarkStart w:id="' + id + '" w:name="' + xmlEscape(bookmark) + '"/>';
             const end = '<w:bookmarkEnd w:id="' + id + '"/>';
-            return content.slice(0, paragraphOpenEnd + 1) + start + content.slice(paragraphOpenEnd + 1, paragraphClose) + end + content.slice(paragraphClose);
+            return content.slice(0, markerOffset) + start + content.slice(markerOffset, paragraphClose) + end + content.slice(paragraphClose);
           }
         }
         return content;
@@ -773,6 +779,8 @@
       "DOCX export writes external hyperlink elements and matching package relationships.");
     assert(exportedDocumentXml.includes('<w:bookmarkStart w:id="1" w:name="chapter_2"/>') && exportedDocumentXml.includes('<w:bookmarkEnd w:id="1"/>') && exportedDocumentXml.includes('<w:hyperlink w:anchor="chapter_2"'),
       "DOCX export writes matching internal bookmark targets and anchor hyperlinks without external relationships.");
+    assert(exportedDocumentXml.includes("</w:pPr><w:bookmarkStart") && exportedDocumentXml.indexOf("</w:pPr><w:bookmarkStart") < exportedDocumentXml.indexOf("</w:p>"),
+      "DOCX bookmark markers follow paragraph properties and precede paragraph content.");
     assert(exportedDocumentXml.includes("External guide") && exportedRelationshipsXml.includes('Target="mailto:team@example.org"') && !exportedRelationshipsXml.includes("javascript:"),
       "DOCX export preserves safe link text and mailto targets while excluding unsafe destinations.");
     const converted = await convertDocxBuffer(docxBytes);
