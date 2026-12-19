@@ -292,6 +292,12 @@
         return fragment;
       }
       const el = document.createElement(node.tagName.toLowerCase());
+      // Retain only conservative bookmark IDs on block targets; imported attributes
+      // are otherwise discarded by the sanitizer.
+      if (["P","H1","H2","H3","H4","H5","H6","LI"].includes(node.tagName)) {
+        const bookmarkId = node.getAttribute("id") || "";
+        if (/^[A-Za-z][A-Za-z0-9_.:-]{0,254}$/.test(bookmarkId)) el.id = bookmarkId;
+      }
       if (node.tagName === "A") {
         const rawHref = node.getAttribute("href") || "";
         // Preserve local fragment links as fragments; resolving them against the app URL
