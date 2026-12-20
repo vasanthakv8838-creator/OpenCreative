@@ -358,29 +358,37 @@
     if (!documentEntry) return html;
     const xml = new DOMParser().parseFromString(await documentEntry.async("string"), "application/xml");
     if (xml.querySelector("parsererror")) return html;
-    const paragraphs = [...xml.getElementsByTagNameNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main", "p")];
-    const targets = [];
-    for (const paragraph of paragraphs) {
-      const text = [...paragraph.getElementsByTagNameNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main", "t")]
-        .map(node => node.textContent || "").join("").replace(/\\s+/g, " ").trim();
-      if (!text) continue;
-      for (const marker of paragraph.getElementsByTagNameNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main", "bookmarkStart")) {
-        const name = marker.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main", "name") || marker.getAttribute("w:name") || "";
-        if (/^[A-Za-z][A-Za-z0-9_.:-]{0,254}$/.test(name)) targets.push({name, text});
-      }
-    }
-    if (!targets.length) return html;
+    const wordNs = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+    const sourceParagraphs = [...xml.getElementsByTagNameNS(wordNs, "p")].map(paragraph => ({
+      text: [...paragraph.getElementsByTagNameNS(wordNs, "t")]
+        .map(node => node.textContent || "").join("").replace(/\s+/g, " ").trim(),
+      bookmarks: [...paragraph.getElementsByTagNameNS(wordNs, "bookmarkStart")]
+        .map(marker => marker.getAttributeNS(wordNs, "name") || marker.getAttribute("w:name") || "")
+        .filter(name => /^[A-Za-z][A-Za-z0-9_.:-]{0,254}$/.test(name))
+    }));
+    if (!sourceParagraphs.some(paragraph => paragraph.bookmarks.length)) return html;
     const parsed = new DOMParser().parseFromString(String(html || ""), "text/html");
+    // Mammoth may wrap list paragraphs in <li><p>; use the paragraph rather than
+    // counting both the list item and its child as separate destinations.
+    const candidates = [...parsed.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li")]
+      .filter(node => node.tagName !== "LI" || !node.querySelector("p,h1,h2,h3,h4,h5,h6"));
+    const candidateTexts = candidates.map(node => (node.textContent || "").replace(/\s+/g, " ").trim());
     const used = new Set([...parsed.body.querySelectorAll("[id]")].map(node => node.id));
-    for (const target of targets) {
-      if (used.has(target.name)) continue;
-      const matches = [...parsed.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li")].filter(node =>
-        (node.textContent || "").replace(/\\s+/g, " ").trim() === target.text && !node.id);
-      // Text alone cannot identify which repeated paragraph owns a bookmark.
-      // Leave ambiguous targets untouched rather than attaching links to the wrong section.
-      if (matches.length !== 1) continue;
-      matches[0].id = target.name;
-      used.add(target.name);
+    let candidateIndex = 0;
+    for (const source of sourceParagraphs) {
+      if (!source.text) continue;
+      // Word paragraphs and Mammoth's block output retain document order. Consume
+      // each matched block once so repeated paragraph text maps to its own occurrence.
+      let matchIndex = candidateIndex;
+      while (matchIndex < candidates.length && candidateTexts[matchIndex] !== source.text) matchIndex++;
+      if (matchIndex >= candidates.length) continue;
+      const destination = candidates[matchIndex];
+      candidateIndex = matchIndex + 1;
+      for (const name of source.bookmarks) {
+        if (used.has(name)) continue;
+        destination.id = name;
+        used.add(name);
+      }
     }
     return parsed.body.innerHTML;
   };
@@ -798,8 +806,10 @@
     const duplicateDocx = await buildDocxBlob('<p>Repeated section</p><p id="second_copy">Repeated section</p>');
     const duplicateConverted = await convertDocxBuffer(await duplicateDocx.arrayBuffer());
     const duplicateDoc = new DOMParser().parseFromString(duplicateConverted.html, "text/html");
-    assert(duplicateDoc.querySelectorAll('[id="second_copy"]').length === 0,
-      "DOCX import leaves bookmark targets unassigned when repeated paragraph text makes the destination ambiguous.");
+    assert(duplicateDoc.querySelectorAll('[id="second_copy"]').length === 1 &&
+      duplicateDoc.querySelectorAll("p")[0]?.id !== "second_copy" &&
+      duplicateDoc.querySelectorAll("p")[1]?.id === "second_copy",
+      "DOCX import restores repeated-text bookmark targets to the matching paragraph occurrence in document order.");
     assert(!!doc.querySelector("strong") && !!doc.querySelector("em"), "DOCX export/import preserves basic emphasis.");
     assert(doc.querySelectorAll("table tr").length === 2 && doc.querySelectorAll("th").length === 2, "DOCX export/import preserves a simple table and header cells.");
     return {passed:checks.length,checks};
