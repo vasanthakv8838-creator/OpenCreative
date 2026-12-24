@@ -373,7 +373,7 @@
     const candidates = [...parsed.body.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li")]
       .filter(node => node.tagName !== "LI" || !node.querySelector("p,h1,h2,h3,h4,h5,h6"));
     const candidateTexts = candidates.map(node => (node.textContent || "").replace(/\s+/g, " ").trim());
-    const used = new Set([...parsed.body.querySelectorAll("[id]")].map(node => node.id));
+    // Mammoth may represent Word bookmarks as standalone inline anchors. Those are not valid final block targets because the sanitizer intentionally drops IDs from inline links. Only IDs already attached to block candidates should reserve a bookmark name; otherwise an orphan inline marker would prevent restoring the target to its paragraph or heading.\n    const used = new Set(candidates.map(node => node.id).filter(Boolean));
     let candidateIndex = 0;
     for (const source of sourceParagraphs) {
       if (!source.text) continue;
