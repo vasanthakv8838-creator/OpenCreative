@@ -9,6 +9,7 @@ export const GENERATION_KINDS = Object.freeze([
 const SAFE_MIME = /^(image\/(png|jpeg|webp|gif)|video\/(mp4|webm|quicktime)|audio\/(mpeg|wav|ogg|mp4|webm)|model\/(gltf\+json|gltf-binary|obj)|application\/(json|octet-stream))$/i;
 const MAX_BODY = 12 * 1024 * 1024;
 const MAX_PROMPT = 8000;
+const allowedOrigins = (process.env.OPENCREATIVE_ALLOWED_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean);
 
 function json(res, status, body) {
   const data = JSON.stringify(body);
@@ -53,6 +54,19 @@ export function createCreativeApiServer({ provider = null, token = process.env.O
   const hits = new Map();
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://localhost");
+    const origin = req.headers.origin;
+    if (origin) {
+      if (!allowedOrigins.includes(origin)) return json(res, 403, { error: "This app origin is not allowed by the API server." });
+      res.setHeader("access-control-allow-origin", origin);
+      res.setHeader("vary", "Origin");
+      res.setHeader("access-control-allow-methods", "GET, POST, OPTIONS");
+      res.setHeader("access-control-allow-headers", "authorization, content-type");
+      res.setHeader("access-control-max-age", "600");
+    }
+    if (req.method === "OPTIONS") {
+      if (!origin) return json(res, 400, { error: "Origin header is required for preflight." });
+      res.writeHead(204); return res.end();
+    }
     if (req.method === "GET" && url.pathname === "/health") return json(res, 200, { ok: true, providerReady: Boolean(provider), kinds: GENERATION_KINDS });
     if (req.method !== "POST" || url.pathname !== "/api/generate") return json(res, 404, { error: "Not found." });
     if (!token || !authorized(req, token)) return json(res, 401, { error: "Valid bearer token required." });
