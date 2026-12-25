@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0e16"><title>OpenCreative 3D Character Pose Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e16;--panel:#151b2b;--panel2:#1d263a;--line:#303b55;--text:#edf1ff;--muted:#a6b1c9;--accent:#a493ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#28214a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line);background:#0b0e16ed;position:sticky;top:0;z-index:3}
+h1{font-size:clamp(24px,4vw,36px);margin:0}h2{font-size:20px;margin:4px 0 8px}.brand{font-weight:900}.brand span{color:var(--accent)}
+main{max-width:1400px;margin:auto;padding:22px}.muted{color:var(--muted);font-size:13px}.btn{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--panel2);color:var(--text);font:inherit;cursor:pointer}.btn.primary{background:var(--accent);color:#17112c;font-weight:800;border-color:var(--accent)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:14px 0}.toolbar label{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:13px}.toolbar input[type=range]{width:125px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px}.stage{background:#080b12;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-height:440px}.stage canvas{display:block;width:100%;height:min(68vh,720px);min-height:440px;touch-action:none;cursor:crosshair}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px}aside label{display:grid;gap:5px;margin:14px 0;color:var(--muted);font-size:13px}select,input{font:inherit;color:var(--text);background:#0e1422;border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}
+.notice{background:#211d38;border:1px solid #5a4c88;border-radius:12px;padding:12px;margin:12px 0;color:#ded8ff}
+@media(max-width:820px){main{padding:14px}.layout{grid-template-columns:1fr}.stage canvas{height:55vh;min-height:350px}header{padding:13px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">✦ Open<span>Creative</span></div><div class="muted">3D Character Pose Studio</div></div><a class="btn" href="index.html">Studio home</a></header>
+<main>
+<h1>3D Character Pose Studio</h1>
+<p class="muted">Pose a simple articulated 3D mannequin in three dimensions. Drag joints, adjust depth, orbit the camera, mirror the pose and export portable pose JSON or a PNG reference. All work stays in this browser.</p>
+<div class="notice"><b>Scope:</b> This is a real 3D-coordinate mannequin blocking tool with camera orbit and editable joints. It is not a skinned character mesh, inverse-kinematics solver, motion-capture system or animation timeline.</div>
+<div class="toolbar">
+<button class="btn" id="reset">Reset pose</button><button class="btn" id="mirror">Mirror pose</button><button class="btn primary" id="png">Export PNG</button><button class="btn" id="json">Export pose JSON</button><label class="btn">Import pose JSON <input id="import" type="file" accept=".json,application/json" hidden></label>
+</div>
+<div class="layout">
+<div class="stage"><canvas id="view" width="1200" height="760" aria-label="Interactive three dimensional character mannequin. Drag joints to pose or drag empty space to orbit the camera."></canvas></div>
+<aside><h2>Pose controls</h2><label>Selected joint<select id="joint"></select></label><p id="jointInfo" class="muted">Head · drag a joint to move it in the camera plane.</p><label>Depth (front/back)<input id="depth" type="range" min="-2" max="2" step=".01" value="0"></label><label>Camera zoom<input id="zoom" type="range" min=".55" max="1.8" step=".01" value="1"></label><label>Joint size<input id="jointSize" type="range" min="5" max="20" value="11"></label><p class="muted">Mouse/touch: drag a joint to move it; drag empty space to orbit. Use the depth slider for movement toward/away from the camera.</p><p class="muted" id="status" role="status">Ready · 13 editable joints</p></aside>
+</div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),canvas=$('view'),ctx=canvas.getContext('2d');
+const initial={head:[0,2.65,0],neck:[0,2.08,0],shoulderL:[-.48,1.98,0],elbowL:[-.92,1.48,.08],handL:[-1.2,1.02,.1],shoulderR:[.48,1.98,0],elbowR:[.92,1.48,-.08],handR:[1.2,1.02,-.1],hip:[0,1.2,0],kneeL:[-.36,.62,0],footL:[-.36,.12,.18],kneeR:[.36,.62,0],footR:[.36,.12,.18]};
+let joints=structuredClone(initial),selected='head',yaw=-.22,pitch=.08,zoom=1,drag=null,last=null;
+const bones=[['head','neck'],['neck','shoulderL'],['shoulderL','elbowL'],['elbowL','handL'],['neck','shoulderR'],['shoulderR','elbowR'],['elbowR','handR'],['neck','hip'],['hip','kneeL'],['kneeL','footL'],['hip','kneeR'],['kneeR','footR']];
+for(const name of Object.keys(joints)){const option=document.createElement('option');option.value=name;option.textContent=name;$('joint').append(option)}
+function project(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),x=p[0]*cy-p[2]*sy,z=p[0]*sy+p[2]*cy,y=p[1]*cp-z*sp,depth=p[1]*sp+z*cp,scale=155*zoom/(1+depth*.035);return{x:canvas.width/2+x*scale,y:canvas.height*.78-y*scale,scale,depth}}
+function line(a,b,color,width){const p=project(joints[a]),q=project(joints[b]);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);const bg=ctx.createLinearGradient(0,0,0,canvas.height);bg.addColorStop(0,'#10182a');bg.addColorStop(1,'#080b12');ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+for(let k=-4;k<=4;k++){const a=project([k,0,-4]),b=project([k,0,4]),c=project([-4,0,k]),d=project([4,0,k]);ctx.strokeStyle='#253047';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.moveTo(c.x,c.y);ctx.lineTo(d.x,d.y);ctx.stroke()}
+line('neck','hip','#a493ff',17);for(const [a,b] of bones){if(a==='neck'&&b==='hip')continue;line(a,b,'#a493ff',13)}
+const entries=Object.entries(joints).map(([name,p])=>({name,p:project(p)})).sort((a,b)=>a.p.depth-b.p.depth);
+for(const item of entries){const r=+$('jointSize').value*(.82+Math.max(-.3,Math.min(.3,item.p.depth*.025)));ctx.beginPath();ctx.fillStyle=item.name===selected?'#ffd37a':'#d8dfff';ctx.arc(item.p.x,item.p.y,item.name==='head'?r*2.25:r,0,Math.PI*2);ctx.fill();ctx.strokeStyle=item.name===selected?'#fff1c9':'#635c91';ctx.lineWidth=2;ctx.stroke();if(item.name===selected){ctx.fillStyle='#f4f2ff';ctx.font='16px system-ui';ctx.fillText(item.name,item.p.x+18,item.p.y-14)}}
+ctx.fillStyle='#a6b1c9';ctx.font='13px system-ui';ctx.fillText('Drag a joint to pose · drag the background to orbit',22,30)}
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+canvas.addEventListener('pointerdown',e=>{const p=point(e);let found=null,best=36;for(const [name,xyz] of Object.entries(joints)){const q=project(xyz),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;found=name}}drag=found?{type:'joint',name:found}:{type:'camera'};last=p;if(found){selected=found;$('joint').value=found;$('depth').value=joints[found][2];$('jointInfo').textContent=found+' · drag to move; depth slider adjusts front/back.'}canvas.setPointerCapture(e.pointerId);draw()});
+canvas.addEventListener('pointermove',e=>{if(!drag||!last)return;const p=point(e),dx=p.x-last.x,dy=p.y-last.y;if(drag.type==='camera'){yaw+=dx*.008;pitch=Math.max(-1.05,Math.min(1.05,pitch+dy*.006))}else{const xyz=joints[drag.name],scale=project(xyz).scale;xyz[0]+=dx/(scale*Math.max(.35,Math.abs(Math.cos(yaw))));xyz[1]-=dy/scale;$('depth').value=xyz[2]}last=p;draw()});
+function release(){drag=null;last=null}canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
+$('joint').onchange=()=>{selected=$('joint').value;$('depth').value=joints[selected][2];$('jointInfo').textContent=selected+' · drag to move; depth slider adjusts front/back.';draw()};
+$('depth').oninput=()=>{joints[selected][2]=+$('depth').value;draw()};$('zoom').oninput=()=>{zoom=+$('zoom').value;draw()};$('jointSize').oninput=draw;
+$('reset').onclick=()=>{joints=structuredClone(initial);selected='head';$('joint').value=selected;$('depth').value=0;draw();$('status').textContent='Pose reset.'};
+$('mirror').onclick=()=>{for(const p of Object.values(joints))p[0]*=-1;draw();$('status').textContent='Pose mirrored.'};
+function save(name,blob){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+$('png').onclick=()=>{draw();canvas.toBlob(b=>b&&save('opencreative-3d-pose.png',b),'image/png')};
+$('json').onclick=()=>save('opencreative-3d-pose.json',new Blob([JSON.stringify({format:'opencreative-3d-pose-v1',joints,camera:{yaw,pitch,zoom}},null,2)],{type:'application/json'}));
+$('import').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>256*1024){$('status').textContent='Pose file is too large.';return}const reader=new FileReader();reader.onload=()=>{try{const data=JSON.parse(reader.result);if(data.format!=='opencreative-3d-pose-v1'||!data.joints||Object.keys(initial).some(k=>!Array.isArray(data.joints[k])||data.joints[k].length!==3||!data.joints[k].every(Number.isFinite)))throw Error('Invalid 3D pose file.');joints=Object.fromEntries(Object.keys(initial).map(k=>[k,data.joints[k].map(Number)]));if(data.camera){yaw=Number.isFinite(data.camera.yaw)?data.camera.yaw:yaw;pitch=Number.isFinite(data.camera.pitch)?data.camera.pitch:pitch;zoom=Number.isFinite(data.camera.zoom)?Math.max(.55,Math.min(1.8,data.camera.zoom)):zoom;$('zoom').value=zoom}draw();$('status').textContent='Pose imported.'}catch(err){$('status').textContent=err.message}};reader.readAsText(f);e.target.value=''};
+draw();
+</script>
+</body>
+</html>
