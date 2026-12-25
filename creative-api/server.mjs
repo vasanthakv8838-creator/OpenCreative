@@ -9,7 +9,6 @@ export const GENERATION_KINDS = Object.freeze([
 const SAFE_MIME = /^(image\/(png|jpeg|webp|gif)|video\/(mp4|webm|quicktime)|audio\/(mpeg|wav|ogg|mp4|webm)|model\/(gltf\+json|gltf-binary|obj)|application\/(json|octet-stream))$/i;
 const MAX_BODY = 12 * 1024 * 1024;
 const MAX_PROMPT = 8000;
-const allowedOrigins = (process.env.OPENCREATIVE_ALLOWED_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean);
 
 function json(res, status, body) {
   const data = JSON.stringify(body);
@@ -50,7 +49,7 @@ function validateResult(result) {
   return { status: "succeeded", assets, metadata: result.metadata && typeof result.metadata === "object" ? result.metadata : {} };
 }
 
-export function createCreativeApiServer({ provider = null, token = process.env.OPENCREATIVE_API_TOKEN, rateLimit = 8, windowMs = 60_000 } = {}) {
+export function createCreativeApiServer({ provider = null, token = process.env.OPENCREATIVE_API_TOKEN, rateLimit = 8, windowMs = 60_000, allowedOrigins = (process.env.OPENCREATIVE_ALLOWED_ORIGINS || "").split(",").map(value => value.trim()).filter(Boolean) } = {}) {
   const hits = new Map();
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url || "/", "http://localhost");
