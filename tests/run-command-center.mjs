@@ -20,20 +20,20 @@ try{
  assert.equal(await page.locator("#toolGrid .card").count(),1);
  await page.locator('[data-filter="all"]').click();
  await page.locator('[data-favorite="canvas"]').click();
- assert.equal(await page.locator("#favoriteGrid [data-favorite="canvas"]').count(),1);
+ assert.equal(await page.locator("#favoriteGrid").locator("[data-favorite=canvas]").count(),1);
  await page.locator("#search").focus();
  await page.keyboard.press("Control+k");
  assert.equal(await page.locator("#search").evaluate(el=>document.activeElement===el),true);
  await page.locator('[data-open="video"]').click();
  await page.waitForURL("**/video-studio.html");
  await page.goto("http://127.0.0.1:4183/opencreative-command-center.html");
- assert.equal(await page.locator("#recentGrid [data-open="video"]').count(),1);
+ assert.equal(await page.locator("#recentGrid").locator("[data-open=video]").count(),1);
  const [download]=await Promise.all([page.waitForEvent("download"),page.locator("#exportSettings").click()]);
  assert.equal(download.suggestedFilename(),"opencreative-launcher-settings.json");
  await page.locator("#importSettings").click();
  await page.locator("#settingsFile").setInputFiles({name:"settings.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify({schema:"opencreative-launcher-settings-v1",favorites:["video"],recent:["canvas"]}))});
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem("opencreative.command-center.v1")).favorites[0]==="video");
- assert.equal(await page.locator("#favoriteGrid [data-favorite="video"]').count(),1);
+ assert.equal(await page.locator("#favoriteGrid").locator("[data-favorite=video]").count(),1);
  assert.deepEqual(errors,[]);
  console.log("OpenCreative Command Center browser smoke test: PASS (390px viewport, search, filters, favourites, recents, keyboard shortcut, settings export/import)");
 }finally{if(browser)await browser.close();await new Promise(r=>server.close(r))}
