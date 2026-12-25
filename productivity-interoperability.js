@@ -770,6 +770,8 @@
     assert(window.OpenCreativeSheets.evaluateCell(0,0)===6 && window.OpenCreativeSheets.evaluateCell(0,1)===2 && window.OpenCreativeSheets.evaluateCell(0,2)===1 && window.OpenCreativeSheets.evaluateCell(0,3)===3 && window.OpenCreativeSheets.evaluateCell(0,4)===3 && window.OpenCreativeSheets.evaluateCell(0,5)===3,"Range aggregates stream values without allocating a range-sized array and preserve SUM, AVERAGE, MIN, MAX, COUNT and COUNTA results.");
     window.OpenCreativeSheets.setWorkbook([{name:"Lazy range errors",cells:[["=SUM(A2:A3)"],["4"],["#DIV/0!"]]}]);
     assert(window.OpenCreativeSheets.evaluateCell(0,0)==="#DIV/0!","Streaming range aggregates propagate cell errors.");
+    window.OpenCreativeSheets.setWorkbook([{name:"Conditional aggregates",cells:[["=COUNTIF(A2:A5,\"Apples\")","=COUNTIF(B2:B5,\">10\")","=COUNTIF(A2:A5,\"App*\")","=SUMIF(A2:A5,\"Apples\",B2:B5)","=SUMIF(B2:B5,\">10\")"],["Apples","5"],["Oranges","12"],["Apples","12"],["Pears","15"]]}]);
+    assert(window.OpenCreativeSheets.evaluateCell(0,0)===2 && window.OpenCreativeSheets.evaluateCell(0,1)===2 && window.OpenCreativeSheets.evaluateCell(0,2)===2 && window.OpenCreativeSheets.evaluateCell(0,3)===17 && window.OpenCreativeSheets.evaluateCell(0,4)===27,"COUNTIF and SUMIF evaluate text, wildcard and numeric criteria over bounded ranges.");
     window.OpenCreativeSheets.setWorkbook(rangeLimitWorkbook);
     const cycleWorkbook = window.OpenCreativeSheets.getWorkbook();
     window.OpenCreativeSheets.setWorkbook([{name:"Circular references",cells:[["=B1+1","=A1+1","=A1"]],styles:{}}]);
