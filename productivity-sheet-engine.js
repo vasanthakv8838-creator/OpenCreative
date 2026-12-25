@@ -86,8 +86,50 @@ const parseFormula = (source,stack) => {
       const aggregate=["SUM","AVERAGE","MIN","MAX","COUNT","COUNTA"].includes(fn);
       if(aggregate){let count=0,total=0,min=Infinity,max=-Infinity,nonEmpty=0;const visit=value=>{if(isFormulaError(value))return value;if(value&&value.__range){for(const item of value){const error=visit(item);if(error)return error;}return;}if(Array.isArray(value)){for(const item of value){const error=visit(item);if(error)return error;}return;}if(isFormulaError(value))return value;if(value!==""&&value!==null&&value!==undefined)nonEmpty++;if(typeof value==="number"&&Number.isFinite(value)){count++;total+=value;if(value<min)min=value;if(value>max)max=value;}return null;};for(const arg of args){const error=visit(arg);if(error)return error;}switch(fn){case"SUM":return total;case"AVERAGE":return count?total/count:0;case"MIN":return count?min:0;case"MAX":return count?max:0;case"COUNT":return count;case"COUNTA":return nonEmpty;}}
       const flattenValues=value=>value&&value.__range?[...value]:Array.isArray(value)?value.flat(Infinity):[value];
-      const flat=args.flatMap(flattenValues), formulaError=flat.find(isFormulaError);if(formulaError)return formulaError;const nums=flat.filter(v=>typeof v==="number"&&Number.isFinite(v));
+      const flat=args.flatMap(flattenValues), formulaError=flat.find(isFormulaError);if(formulaError)return formulaError;
+      const wildcardMatches=(text,pattern)=>{
+        let i=0,j=0,star=-1,mark=0;
+        while(i<text.length){
+          if(j<pattern.length&&(pattern[j]==="?"||pattern[j]===text[i])){i++;j++;}
+          else if(j<pattern.length&&pattern[j]==="*"){star=j++;mark=i;}
+          else if(star!==-1){j=star+1;i=++mark;}
+          else return false;
+        }
+        while(pattern[j]==="*")j++;
+        return j===pattern.length;
+      };
+      const criterionMatches=(value,criterion)=>{
+        if(isFormulaError(value))return value;
+        const raw=String(criterion??""), match=/^(>=|<=|<>|>|<|=)(.*)$/.exec(raw);
+        const operator=match?match[1]:"=", expected=match?match[2]:raw;
+        const actualText=String(value??""), expectedNumber=expected.trim()!==""?Number(expected):NaN;
+        const actualNumber=typeof value==="number"?value:(actualText.trim()!==""?Number(actualText):NaN);
+        if(Number.isFinite(actualNumber)&&Number.isFinite(expectedNumber)){
+          switch(operator){case">=":return actualNumber>=expectedNumber;case"<=":return actualNumber<=expectedNumber;case">":return actualNumber>expectedNumber;case"<":return actualNumber<expectedNumber;case"<>":return actualNumber!==expectedNumber;default:return actualNumber===expectedNumber;}
+        }
+        const left=actualText.toLowerCase(),right=expected.toLowerCase();
+        if(operator==="="||operator==="==")return right.includes("*")||right.includes("?")?wildcardMatches(left,right):left===right;
+        switch(operator){case">=":return left>=right;case"<=":return left<=right;case">":return left>right;case"<":return left<right;case"<>":return left!==right;default:return left===right;}
+      };
+      const nums=flat.filter(v=>typeof v==="number"&&Number.isFinite(v));
       switch(fn){
+        case"COUNTIF":{
+          if(args.length!==2)return "#VALUE!";
+          const values=flattenValues(args[0]);let count=0;
+          for(const value of values){const matched=criterionMatches(value,args[1]);if(isFormulaError(matched))return matched;if(matched)count++;}
+          return count;
+        }
+        case"SUMIF":{
+          if(args.length<2||args.length>3)return "#VALUE!";
+          const criteriaValues=flattenValues(args[0]),sumValues=args.length===3?flattenValues(args[2]):criteriaValues;let total=0;
+          for(let index=0;index<criteriaValues.length;index++){
+            const matched=criterionMatches(criteriaValues[index],args[1]);if(isFormulaError(matched))return matched;
+            if(!matched)continue;
+            const value=sumValues[index]??"";if(isFormulaError(value))return value;
+            if(typeof value==="number"&&Number.isFinite(value))total+=value;
+          }
+          return Number.isFinite(total)?total:"#NUM!";
+        }
         case"IF":return args[0]?args[1]:args[2]??false;
         case"AND":return flat.every(Boolean);
         case"OR":return flat.some(Boolean);
