@@ -16,6 +16,7 @@ on:
       - "CREATIVE_AI_INTEGRATIONS.md"
       - "tests/storyboard-studio.test.mjs"
       - "tests/creative-lab.test.mjs"
+      - "tests/run-character-3d-studio.mjs"
       - "tests/run-storyboard-studio.mjs"
       - "tests/video-studio.test.mjs"
       - "tests/run-video-studio.mjs"
@@ -89,5 +90,7 @@ jobs:
         run: node tests/run-storyboard-studio.mjs
       - name: Run Creative Canvas browser smoke test
         run: node tests/run-creative-workbench.mjs
+      - name: Run 3D Character Pose browser smoke test
+        run: node tests/run-character-3d-studio.mjs
       - name: Run Office regression tests
         run: node tests/run-office-regression.mjs
