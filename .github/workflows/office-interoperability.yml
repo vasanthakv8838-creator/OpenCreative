@@ -12,6 +12,9 @@ on:
       - "character-3d-studio.html"
       - "creative-api/**"
       - "creative-api-integration.html"
+      - "opencreative-command-center.html"
+      - "tests/command-center.test.mjs"
+      - "tests/run-command-center.mjs"
       - "CREATIVE_AI_INTEGRATIONS.md"
       - "tests/storyboard-studio.test.mjs"
       - "tests/creative-lab.test.mjs"
@@ -95,5 +98,7 @@ jobs:
         run: node tests/run-character-3d-studio.mjs
       - name: Run OpenCreative API integration browser smoke test
         run: node tests/run-creative-api-integration.mjs
+      - name: Run OpenCreative Command Center browser smoke test
+        run: node tests/run-command-center.mjs
       - name: Run Office regression tests
         run: node tests/run-office-regression.mjs
