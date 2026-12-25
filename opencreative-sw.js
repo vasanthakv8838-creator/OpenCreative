@@ -1,6 +1,6 @@
 "use strict";
 const CACHE_PREFIX = "opencreative-productivity-";
-const CACHE_NAME = CACHE_PREFIX + "v9";
+const CACHE_NAME = CACHE_PREFIX + "v10";
 const APP_SHELL = [
   "./productivity.html",
   "./creative-workbench.html",
@@ -9,6 +9,7 @@ const APP_SHELL = [
   "./video-studio.html",
   "./storyboard-studio.html",
   "./creative-lab.html",
+  "./creative-api-integration.html",
   "./character-3d-studio.html",
   "./productivity-sheet-engine.js",
   "./productivity-interoperability.js",
