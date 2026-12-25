@@ -61,12 +61,12 @@ export function createCreativeApiServer({ provider = null, token = process.env.O
     const recent = (hits.get(ip) || []).filter(time => now - time < windowMs);
     if (recent.length >= rateLimit) return json(res, 429, { error: "Rate limit reached. Try again later." });
     recent.push(now); hits.set(ip, recent);
-    if (!provider || typeof provider.generate !== "function") return json(res, 503, { error: "No generation provider is configured. Install a trusted provider adapter on the server." });
     try {
       const body = await readJson(req);
       if (!body || !GENERATION_KINDS.includes(body.kind)) return json(res, 400, { error: "Unsupported generation kind.", allowedKinds: GENERATION_KINDS });
       if (typeof body.prompt !== "string" || !body.prompt.trim() || body.prompt.length > MAX_PROMPT) return json(res, 400, { error: "Prompt must contain 1–8000 characters." });
       if (body.inputs !== undefined && (!Array.isArray(body.inputs) || body.inputs.length > 8 || body.inputs.some(x => typeof x !== "string" || x.length > 2_000_000))) return json(res, 400, { error: "Inputs must be up to 8 bounded data/reference strings." });
+      if (!provider || typeof provider.generate !== "function") return json(res, 503, { error: "No generation provider is configured. Install a trusted provider adapter on the server." });
       const result = await provider.generate({ kind: body.kind, prompt: body.prompt.trim(), inputs: body.inputs || [], options: body.options && typeof body.options === "object" ? body.options : {} });
       return json(res, 200, validateResult(result));
     } catch (error) {
