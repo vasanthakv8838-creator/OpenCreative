@@ -262,3 +262,10 @@ The optional `creative-api/` Node.js service defines an authenticated, provider-
 ## 3D Character Pose Studio
 
 Open `character-3d-studio.html` to pose an articulated mannequin in 3D coordinates. Drag joints to adjust the pose, drag empty canvas space to orbit the camera, change the selected joint's depth, mirror the pose, and export PNG references or editable `opencreative-3d-pose-v1` JSON. The tool is dependency-free and runs locally. It is a 3D blocking/reference editor, not a skinned character mesh, inverse-kinematics solver, motion-capture system, rigging/weight-painting tool or animation timeline. Dedicated 3D animation and glTF character import/export remain future work.
+
+
+## OpenCreative API integration
+
+The home page now includes an **OpenCreative API** integration screen at `creative-api-integration.html`. Connect an authorized deployed API base URL and access token, test the connection, choose an image/video/music/speech/background-removal/image-to-3D/pose/scene capability, submit a prompt with optional local reference files, and view returned media assets. The API URL is stored locally and the bearer token is kept only in tab-scoped session storage. The app does not request or store third-party provider keys.
+
+**Public access note:** the integration UI is part of the public OpenCreative app, but the project does not operate a shared public AI endpoint. An API owner must deploy the Node.js gateway, connect a real provider adapter, configure HTTPS and the exact `OPENCREATIVE_ALLOWED_ORIGINS` CORS allowlist, and manage access tokens, quotas and provider billing. See `CREATIVE_AI_INTEGRATIONS.md`.
