@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10131d">
+<title>OpenCreative Creative Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0e16;--panel:#151b2b;--panel2:#1d263a;--line:#303b55;--text:#edf1ff;--muted:#a6b1c9;--accent:#a493ff;--mint:#5ce0c0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#28214a 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:18px clamp(14px,4vw,34px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;background:#0b0e16ed;backdrop-filter:blur(12px);z-index:5}
+h1{font-size:clamp(23px,4vw,34px);margin:0}h2{font-size:22px;margin:4px 0 10px}.brand{font-weight:900}.brand span{color:var(--accent)}
+main{max-width:1450px;margin:auto;padding:22px}.intro{color:var(--muted);max-width:850px;margin:8px 0 20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button,.btn{border:1px solid var(--line);border-radius:10px;padding:10px 13px;background:var(--panel2);color:var(--text);font:inherit;cursor:pointer}.tabs button[aria-selected=true],.btn.primary{background:var(--accent);border-color:var(--accent);color:#17112c;font-weight:800}.btn:disabled{opacity:.45;cursor:not-allowed}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.panel.active{display:block}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}.toolbar label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}.toolbar input[type=range]{width:125px}
+input,select,textarea{font:inherit;color:var(--text);background:#0e1422;border:1px solid var(--line);border-radius:8px;padding:8px;max-width:100%}input[type=file]{max-width:100%}
+.stage{background:#080b12;border:1px solid var(--line);border-radius:12px;overflow:auto;display:flex;justify-content:center;align-items:center;min-height:250px;padding:10px}.stage canvas{max-width:100%;height:auto;touch-action:none;background:#f4f4f4}.muted{color:var(--muted);font-size:13px}.notice{padding:12px 14px;border:1px solid #5a4c88;background:#211d38;border-radius:12px;color:#ded8ff;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.tile,.track{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}.track{display:grid;grid-template-columns:minmax(150px,1fr) repeat(3,minmax(100px,150px));gap:10px;align-items:center;margin:8px 0}.track label{font-size:12px;color:var(--muted);display:grid;gap:4px}.track input{width:100%}.track strong{overflow-wrap:anywhere}.pose-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px}.side{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}.side label{display:grid;gap:4px;font-size:12px;color:var(--muted);margin:10px 0}.thumb{max-width:100%;max-height:160px;object-fit:contain}.board-item{display:flex;gap:10px;align-items:center;border:1px solid var(--line);padding:9px;border-radius:10px;margin:8px 0}.board-item img{width:64px;height:64px;object-fit:cover;border-radius:8px}.board-item textarea{flex:1;min-height:55px}.panorama{height:420px;overflow:hidden;border-radius:12px;border:1px solid var(--line);background:#080b12;cursor:grab;position:relative}.panorama:active{cursor:grabbing}.panorama img{height:100%;max-width:none;user-select:none;pointer-events:none}
+footer{padding:28px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:760px){main{padding:14px}.pose-layout{grid-template-columns:1fr}.track{grid-template-columns:1fr 1fr}.track strong{grid-column:1/-1}.panorama{height:280px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">✦ Open<span>Creative</span></div><div class="muted">Creative Lab · local-first tools</div></div><a class="btn" href="index.html">Studio home</a></header>
+<main>
+<h1>Creative Lab</h1>
+<p class="intro">A collection of practical creator tools: pose references, image-derived 3D relief meshes, multitrack audio mixing, background cutouts, video frame extraction, moodboards and 360° panorama viewing. Files are processed locally in this browser.</p>
+<div class="notice"><b>Honest capability note:</b> Image-derived relief meshes are not AI-generated full 3D objects. The tools here are local editing workflows. AI image/video/music generation and AI-powered image-to-mesh need a secure server-side provider integration and credentials; this page does not pretend to provide those services.</div>
+<nav class="tabs" aria-label="Creative Lab tools">
+<button data-tab="pose" aria-selected="true">🕺 Character Pose</button><button data-tab="mesh" aria-selected="false">🧊 Image → 3D Relief</button><button data-tab="audio" aria-selected="false">🎚️ Audio Mixer</button><button data-tab="cutout" aria-selected="false">✂️ Background Cutout</button><button data-tab="frames" aria-selected="false">🎞️ Frame Extractor</button><button data-tab="board" aria-selected="false">🗂️ Moodboard</button><button data-tab="pano" aria-selected="false">🌐 360° Viewer</button>
+</nav>
+
+<section class="panel active" id="pose">
+<h2>Character Pose Reference</h2><p class="muted">Drag the joints to pose a simple 2D mannequin. Export a PNG reference or editable JSON pose. This is a 2D blocking tool, not a full 3D rig.</p>
+<div class="toolbar"><button class="btn" id="poseReset">Reset pose</button><button class="btn" id="poseMirror">Mirror pose</button><button class="btn primary" id="posePng">Export PNG</button><button class="btn" id="poseJson">Export pose JSON</button></div>
+<div class="pose-layout"><div class="stage"><canvas id="poseCanvas" width="900" height="560" aria-label="Draggable character pose canvas"></canvas></div><aside class="side"><b>Selected joint</b><p id="jointName" class="muted">Head</p><label>Joint size <input id="jointSize" type="range" min="5" max="22" value="12"></label><label>Line width <input id="boneWidth" type="range" min="5" max="28" value="15"></label><label>Canvas background <input id="poseBg" type="color" value="#f7f7fb"></label><p class="muted">Tip: drag a joint with touch or mouse. The pose can be saved and reopened as JSON.</p></aside></div>
+</section>
+
+<section class="panel" id="mesh">
+<h2>Image to 3D Relief Mesh</h2><p class="muted">Convert image brightness into a real triangulated height-map surface. Download the mesh as Wavefront OBJ for use in a 3D editor or slicer.</p>
+<div class="toolbar"><input id="meshFile" type="file" accept="image/*"><label>Grid <select id="meshGrid"><option>32</option><option selected>64</option><option>96</option><option>128</option></select></label><label>Depth <input id="meshDepth" type="range" min="1" max="100" value="30"></label><button class="btn primary" id="meshBuild" disabled>Build relief</button><button class="btn" id="meshObj" disabled>Export OBJ</button></div>
+<div class="grid"><div class="tile"><b>Source image</b><div class="stage"><canvas id="meshSource" width="480" height="320"></canvas></div></div><div class="tile"><b>Height map preview</b><div class="stage"><canvas id="meshPreview" width="480" height="320"></canvas></div></div></div><p id="meshStatus" class="muted">Choose an image to begin. Bright pixels become raised areas.</p>
+</section>
+
+<section class="panel" id="audio">
+<h2>Multitrack Audio Mixer</h2><p class="muted">Import local audio files, adjust track gain/pan and trim points, then play or render a stereo WAV mix. Audio is decoded and mixed in your browser.</p>
+<div class="toolbar"><input id="audioFiles" type="file" accept="audio/*" multiple><button class="btn primary" id="audioPlay" disabled>▶ Play mix</button><button class="btn" id="audioStop" disabled>Stop</button><button class="btn" id="audioExport" disabled>Export WAV mix</button><span id="audioStatus" class="muted">No tracks loaded.</span></div>
+<div id="audioTracks"></div>
+</section>
+
+<section class="panel" id="cutout">
+<h2>Background Cutout</h2><p class="muted">A simple local color-key tool. Click the background color in the image, adjust tolerance, and export a transparent PNG. It is not AI semantic background removal and works best with a fairly uniform background.</p>
+<div class="toolbar"><input id="cutFile" type="file" accept="image/*"><label>Tolerance <input id="cutTolerance" type="range" min="0" max="180" value="45"></label><button class="btn" id="cutReset">Reset image</button><button class="btn primary" id="cutExport" disabled>Export transparent PNG</button><span id="cutStatus" class="muted">Choose an image, then tap/click its background.</span></div>
+<div class="stage"><canvas id="cutCanvas" width="900" height="600"></canvas></div>
+</section>
+
+<section class="panel" id="frames">
+<h2>Video Frame Extractor</h2><p class="muted">Open a local video, seek to a frame and save that frame as a PNG reference.</p>
+<div class="toolbar"><input id="frameVideoFile" type="file" accept="video/*"><button class="btn primary" id="frameSave" disabled>Save current frame PNG</button><span id="frameStatus" class="muted">No video loaded.</span></div>
+<div class="stage" style="display:block"><video id="frameVideo" controls playsinline style="display:block;max-width:100%;max-height:65vh;margin:auto"></video></div>
+<canvas id="frameCanvas" width="1280" height="720" hidden></canvas>
+</section>
+
+<section class="panel" id="board">
+<h2>Moodboard</h2><p class="muted">Collect local image references and attach notes. Export the board as a portable JSON file. The board stays in this page session until exported.</p>
+<div class="toolbar"><input id="boardFiles" type="file" accept="image/*" multiple><button class="btn" id="boardExport">Export moodboard JSON</button><input id="boardImport" type="file" accept=".json,application/json"></div><div id="boardItems"></div>
+</section>
+
+<section class="panel" id="pano">
+<h2>360° Panorama Viewer</h2><p class="muted">Load an equirectangular panorama and drag horizontally to look around. This is a simple 2D panorama viewer, not a 3D world generator.</p>
+<div class="toolbar"><input id="panoFile" type="file" accept="image/*"><button class="btn" id="panoReset">Reset view</button><span id="panoStatus" class="muted">Choose a 2:1 panorama image.</span></div>
+<div class="panorama" id="panoViewport"><img id="panoImage" alt="360 panorama" hidden></div>
+</section>
+</main>
+<footer>OpenCreative Creative Lab · local processing · MIT License</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function download(name,blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+document.querySelectorAll('[data-tab]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===btn.dataset.tab))}));
+
+// 2D joint-based character pose editor
+const pc=$('poseCanvas'),px=pc.getContext('2d');
+const basePose={head:[450,92],neck:[450,155],shoulderL:[390,170],elbowL:[330,250],handL:[285,320],shoulderR:[510,170],elbowR:[570,250],handR:[615,320],hip:[450,315],kneeL:[395,405],footL:[360,495],kneeR:[505,405],footR:[540,495]};
+let joints=JSON.parse(JSON.stringify(basePose)),selected='head',dragJoint=null;
+const bones=[['head','neck'],['neck','shoulderL'],['shoulderL','elbowL'],['elbowL','handL'],['neck','shoulderR'],['shoulderR','elbowR'],['elbowR','handR'],['neck','hip'],['hip','kneeL'],['kneeL','footL'],['hip','kneeR'],['kneeR','footR']];
+function drawPose(){px.fillStyle=$('poseBg').value;px.fillRect(0,0,pc.width,pc.height);px.strokeStyle='#30364b';px.lineWidth=+$('boneWidth').value;px.lineCap='round';px.lineJoin='round';for(const [a,b] of bones){px.beginPath();px.moveTo(...joints[a]);px.lineTo(...joints[b]);px.stroke()}px.fillStyle='#f1c7a5';px.beginPath();px.arc(...joints.head,31,0,Math.PI*2);px.fill();px.strokeStyle='#24263b';px.lineWidth=3;px.stroke();for(const [name,p] of Object.entries(joints)){if(name==='head')continue;px.beginPath();px.fillStyle=name===selected?'#ffcf70':'#9b8cff';px.arc(p[0],p[1],+$('jointSize').value,0,Math.PI*2);px.fill();px.strokeStyle='#22263a';px.lineWidth=2;px.stroke()}$('jointName').textContent=selected}
+function posePoint(e){const r=pc.getBoundingClientRect();return[(e.clientX-r.left)*pc.width/r.width,(e.clientY-r.top)*pc.height/r.height]}
+pc.addEventListener('pointerdown',e=>{const p=posePoint(e);let best=Infinity;for(const [name,j] of Object.entries(joints)){const d=Math.hypot(p[0]-j[0],p[1]-j[1]);if(d<best&&d<42){best=d;dragJoint=name}}if(dragJoint){selected=dragJoint;pc.setPointerCapture(e.pointerId);drawPose()}});
+pc.addEventListener('pointermove',e=>{if(!dragJoint)return;joints[dragJoint]=posePoint(e);drawPose()});
+pc.addEventListener('pointerup',()=>dragJoint=null);pc.addEventListener('pointercancel',()=>dragJoint=null);
+$('poseReset').onclick=()=>{joints=JSON.parse(JSON.stringify(basePose));drawPose()};
+$('poseMirror').onclick=()=>{for(const p of Object.values(joints))p[0]=pc.width-p[0];drawPose()};
+$('jointSize').oninput=drawPose;$('boneWidth').oninput=drawPose;$('poseBg').oninput=drawPose;
+$('posePng').onclick=()=>pc.toBlob(b=>b&&download('opencreative-character-pose.png',b),'image/png');
+$('poseJson').onclick=()=>download('opencreative-character-pose.json',new Blob([JSON.stringify({format:'opencreative-pose-v1',joints},null,2)],{type:'application/json'}));
+drawPose();
+
+// Image luminance to OBJ height-field mesh
+let meshImage=null,meshVertices=null;
+$('meshFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>20*1024*1024){$('meshStatus').textContent='Image exceeds the 20 MB safety limit.';return}const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{meshImage=img;const c=$('meshSource'),cx=c.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);const s=Math.min(c.width/img.width,c.height/img.height);cx.drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s,img.height*s);$('meshBuild').disabled=false;$('meshStatus').textContent='Image loaded. Build a height-field mesh.';URL.revokeObjectURL(url)};img.onerror=()=>{$('meshStatus').textContent='Could not read this image.';URL.revokeObjectURL(url)};img.src=url};
+$('meshBuild').onclick=()=>{if(!meshImage)return;const n=+$('meshGrid').value,depth=+$('meshDepth').value/100,source=$('meshSource'),c=source.getContext('2d'),data=c.getImageData(0,0,source.width,source.height).data,vertices=[],out=$('meshPreview'),ox=out.getContext('2d');let min=255,max=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const sx=Math.floor(x/(n-1)*(source.width-1)),sy=Math.floor(y/(n-1)*(source.height-1)),i=(sy*source.width+sx)*4,l=.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];vertices.push(l);min=Math.min(min,l);max=Math.max(max,l)}meshVertices={n,values:vertices,depth};ox.fillStyle='#111827';ox.fillRect(0,0,out.width,out.height);const cell=out.width/n;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=vertices[y*n+x],h=(v-min)/(max-min||1);ox.fillStyle='rgb('+Math.round(30+h*190)+','+Math.round(60+h*150)+','+Math.round(110+h*130)+')';ox.fillRect(x*cell,y*cell,Math.ceil(cell)+1,Math.ceil(cell)+1)}$('meshObj').disabled=false;$('meshStatus').textContent='Built '+n+' × '+n+' vertices. OBJ export is ready.'};
+$('meshDepth').oninput=()=>{if(meshImage)$('meshBuild').click()};
+$('meshObj').onclick=()=>{if(!meshVertices)return;const {n,values,depth}=meshVertices,lines=['# OpenCreative image-derived height field','o OpenCreativeRelief'];for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=values[y*n+x]/255*depth*100;lines.push('v '+(x/(n-1)*100-50).toFixed(4)+' '+(v- depth*50).toFixed(4)+' '+(50-y/(n-1)*100).toFixed(4))}for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const a=y*n+x+1,b=a+1,c=a+n,d=c+1;lines.push('f '+a+' '+c+' '+b,'f '+b+' '+c+' '+d)}download('opencreative-image-relief.obj',new Blob([lines.join('\n')],{type:'text/plain'}))};
+
+// Local multitrack audio mixer
+let audioCtx=null,tracks=[],activeSources=[];
+function audioContext(){const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('Web Audio is not supported in this browser.');return audioCtx||(audioCtx=new C())}
+$('audioFiles').onchange=async e=>{for(const file of [...e.target.files]){if(!file.type.startsWith('audio/'))continue;if(file.size>80*1024*1024){$('audioStatus').textContent=file.name+' exceeds 80 MB and was skipped.';continue}try{const buffer=await audioContext().decodeAudioData(await file.arrayBuffer());tracks.push({name:file.name,buffer,gain:1,pan:0,start:0,end:buffer.duration,muted:false})}catch(err){$('audioStatus').textContent='Could not decode '+file.name+': '+err.message}}renderTracks()};
+function renderTracks(){$('audioTracks').replaceChildren();tracks.forEach((t,i)=>{const row=document.createElement('div');row.className='track';const title=document.createElement('strong');title.textContent=t.name+' · '+t.buffer.duration.toFixed(2)+'s';row.append(title);for(const [label,key,min,max,step] of [['Gain','gain',0,2,.05],['Pan','pan',-1,1,.05],['Trim end','end',.05,t.buffer.duration,.05]]){const wrap=document.createElement('label');wrap.textContent=label;const input=document.createElement('input');input.type='range';input.min=min;input.max=max;input.step=step;input.value=t[key];input.setAttribute('aria-label',label+' '+t.name);input.oninput=()=>{t[key]=+input.value};wrap.append(input);row.append(wrap)}const mute=document.createElement('button');mute.className='btn';mute.textContent=t.muted?'Unmute':'Mute';mute.onclick=()=>{t.muted=!t.muted;mute.textContent=t.muted?'Unmute':'Mute'};const remove=document.createElement('button');remove.className='btn';remove.textContent='Remove';remove.onclick=()=>{tracks.splice(i,1);renderTracks()};row.append(mute,remove);$('audioTracks').append(row)});$('audioStatus').textContent=tracks.length+' track(s) loaded.';$('audioPlay').disabled=!tracks.length;$('audioExport').disabled=!tracks.length}
+function stopMix(){for(const s of activeSources){try{s.stop()}catch(e){}}activeSources=[];$('audioStop').disabled=true;$('audioPlay').disabled=!tracks.length}
+$('audioPlay').onclick=async()=>{stopMix();try{const ctx=audioContext();await ctx.resume();for(const t of tracks){if(t.muted||t.end<=0)continue;const src=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;src.buffer=t.buffer;gain.gain.value=t.gain;src.connect(gain);if(pan){pan.pan.value=t.pan;gain.connect(pan);pan.connect(ctx.destination)}else gain.connect(ctx.destination);src.start(0,0,Math.min(t.end,t.buffer.duration));activeSources.push(src)}$('audioStop').disabled=false;$('audioPlay').disabled=true;$('audioStatus').textContent='Playing mix.';setTimeout(()=>{if(activeSources.length){activeSources=[];$('audioStop').disabled=true;$('audioPlay').disabled=!tracks.length;$('audioStatus').textContent='Playback finished.'}},Math.max(0,...tracks.map(t=>t.end))*1000+100)}catch(err){$('audioStatus').textContent=err.message}};
+$('audioStop').onclick=stopMix;
+function wavBlob(buffer){const channels=buffer.numberOfChannels,rate=buffer.sampleRate,frames=buffer.length,bytes=44+frames*channels*2,ab=new ArrayBuffer(bytes),v=new DataView(ab);function str(o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}str(0,'RIFF');v.setUint32(4,bytes-8,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,rate,true);v.setUint32(28,rate*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,bytes-44,true);let offset=44;for(let i=0;i<frames;i++)for(let ch=0;ch<channels;ch++){let sample=Math.max(-1,Math.min(1,buffer.getChannelData(ch)[i]));v.setInt16(offset,sample<0?sample*32768:sample*32767,true);offset+=2}return new Blob([ab],{type:'audio/wav'})}
+$('audioExport').onclick=async()=>{try{const duration=Math.max(...tracks.filter(t=>!t.muted).map(t=>t.end),0);if(!duration)throw new Error('No audible track duration.');const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!Offline)throw new Error('Offline audio rendering is unavailable.');const sampleRate=44100,offline=new Offline(2,Math.ceil(duration*sampleRate),sampleRate);for(const t of tracks){if(t.muted)continue;const src=offline.createBufferSource(),gain=offline.createGain(),pan=offline.createStereoPanner?offline.createStereoPanner():null;src.buffer=t.buffer;gain.gain.value=t.gain;src.connect(gain);if(pan){pan.pan.value=t.pan;gain.connect(pan);pan.connect(offline.destination)}else gain.connect(offline.destination);src.start(0,0,Math.min(t.end,t.buffer.duration))}const rendered=await offline.startRendering();download('opencreative-audio-mix.wav',wavBlob(rendered));$('audioStatus').textContent='WAV mix exported.'}catch(err){$('audioStatus').textContent='Export failed: '+err.message}};
+
+// Uniform-color background keying
+let cutOriginal=null,cutImage=null,cutColor=null;
+$('cutFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(f.size>20*1024*1024){$('cutStatus').textContent='Image exceeds 20 MB.';return}const url=URL.createObjectURL(f),img=new Image();img.onload=()=>{cutImage=img;const c=$('cutCanvas'),cx=c.getContext('2d',{willReadFrequently:true}),s=Math.min(c.width/img.width,c.height/img.height);cx.clearRect(0,0,c.width,c.height);cx.drawImage(img,(c.width-img.width*s)/2,(c.height-img.height*s)/2,img.width*s,img.height*s);cutOriginal=cx.getImageData(0,0,c.width,c.height);cutColor=null;$('cutExport').disabled=false;$('cutStatus').textContent='Click the background color to make it transparent.';URL.revokeObjectURL(url)};img.src=url};
+$('cutCanvas').onclick=e=>{if(!cutOriginal)return;const r=e.target.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*e.target.width/r.width),y=Math.floor((e.clientY-r.top)*e.target.height/r.height),i=(y*e.target.width+x)*4,d=cutOriginal.data;cutColor=[d[i],d[i+1],d[i+2]];applyCutout()};
+$('cutTolerance').oninput=()=>{if(cutColor)applyCutout()};
+function applyCutout(){const c=$('cutCanvas'),cx=c.getContext('2d'),img=new ImageData(new Uint8ClampedArray(cutOriginal.data),cutOriginal.width,cutOriginal.height),tol=+$('cutTolerance').value;let count=0;for(let i=0;i<img.data.length;i+=4){const dist=Math.hypot(img.data[i]-cutColor[0],img.data[i+1]-cutColor[1],img.data[i+2]-cutColor[2]);if(dist<=tol){img.data[i+3]=0;count++}}cx.putImageData(img,0,0);$('cutStatus').textContent='Selected color removed from '+count.toLocaleString()+' pixels.'}
+$('cutReset').onclick=()=>{if(cutOriginal){$('cutCanvas').getContext('2d').putImageData(cutOriginal,0,0);cutColor=null;$('cutStatus').textContent='Image restored. Click a background color.'}};
+$('cutExport').onclick=()=>$('cutCanvas').toBlob(b=>b&&download('opencreative-background-cutout.png',b),'image/png');
+
+// Video frame extraction
+let frameUrl=null;
+$('frameVideoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=URL.createObjectURL(f);$('frameVideo').src=frameUrl;$('frameVideo').onloadedmetadata=()=>{$('frameSave').disabled=false;$('frameStatus').textContent=$('frameVideo').videoWidth+' × '+$('frameVideo').videoHeight+' · '+$('frameVideo').duration.toFixed(1)+' seconds'}};
+$('frameSave').onclick=()=>{const v=$('frameVideo'),c=$('frameCanvas');if(!v.videoWidth)return;c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0,c.width,c.height);c.toBlob(b=>b&&download('opencreative-video-frame.png',b),'image/png')};
+
+// Moodboard with explicit portable export/import
+let board=[];
+function renderBoard(){$('boardItems').replaceChildren();board.forEach((item,i)=>{const row=document.createElement('div');row.className='board-item';const img=document.createElement('img');img.src=item.data;img.alt='Moodboard reference '+(i+1);const note=document.createElement('textarea');note.value=item.note;note.setAttribute('aria-label','Notes for reference '+(i+1));note.oninput=()=>item.note=note.value;const remove=document.createElement('button');remove.className='btn';remove.textContent='Remove';remove.onclick=()=>{board.splice(i,1);renderBoard()};row.append(img,note,remove);$('boardItems').append(row)})}
+$('boardFiles').onchange=async e=>{for(const f of [...e.target.files]){if(!f.type.startsWith('image/'))continue;if(f.size>5*1024*1024)continue;const data=await new Promise(resolve=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.readAsDataURL(f)});board.push({name:f.name,data,note:''})}renderBoard();e.target.value=''};
+$('boardExport').onclick=()=>download('opencreative-moodboard.json',new Blob([JSON.stringify({format:'opencreative-moodboard-v1',items:board},null,2)],{type:'application/json'}));
+$('boardImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>25*1024*1024){alert('Moodboard file exceeds 25 MB.');return}try{const d=JSON.parse(await f.text());if(d.format!=='opencreative-moodboard-v1'||!Array.isArray(d.items)||d.items.length>100)throw new Error('Unsupported moodboard file.');board=d.items.filter(x=>typeof x.data==='string'&&x.data.startsWith('data:image/')&&typeof x.note==='string').map(x=>({name:String(x.name||'Reference').slice(0,120),data:x.data,note:x.note.slice(0,2000)}));renderBoard()}catch(err){alert(err.message)}e.target.value=''};
+
+// Simple drag-to-pan equirectangular panorama viewer
+let panoUrl=null,panoX=0,panoDrag=null;
+$('panoFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(panoUrl)URL.revokeObjectURL(panoUrl);panoUrl=URL.createObjectURL(f);const img=$('panoImage');img.onload=()=>{$('panoStatus').textContent='Panorama loaded · drag horizontally to look around.';panoX=0;setPano();};img.src=panoUrl;img.hidden=false};
+function setPano(){const img=$('panoImage'),box=$('panoViewport');img.style.transform='translateX('+panoX+'px)';if(img.naturalWidth)img.style.height=box.clientHeight+'px'}
+$('panoViewport').addEventListener('pointerdown',e=>{if(!$('panoImage').naturalWidth)return;panoDrag={x:e.clientX,origin:panoX};$('panoViewport').setPointerCapture(e.pointerId)});
+$('panoViewport').addEventListener('pointermove',e=>{if(!panoDrag)return;const width=$('panoImage').getBoundingClientRect().width,box=$('panoViewport').clientWidth;panoX=Math.max(box-width,Math.min(0,panoDrag.origin+e.clientX-panoDrag.x));setPano()});
+$('panoViewport').addEventListener('pointerup',()=>panoDrag=null);$('panoViewport').addEventListener('pointercancel',()=>panoDrag=null);
+$('panoReset').onclick=()=>{panoX=0;setPano()};window.addEventListener('resize',setPano);
+</script>
+</body>
+</html>
