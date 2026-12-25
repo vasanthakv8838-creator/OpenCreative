@@ -32,6 +32,7 @@ on:
       - "scene-studio.html"
       - "video-studio.html"
       - "storyboard-studio.html"
+      - "creative-lab.html"
       - "tests/storyboard-studio.test.mjs"
       - "tests/video-studio.test.mjs"
       - "tests/run-video-studio.mjs"
