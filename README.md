@@ -13,6 +13,7 @@ OpenCreative is a browser-based suite that combines creative editors, a local pr
 | Creative Canvas | Layered 2D composition, moodboards, portable projects and PNG export |
 | Creative Studio Pro | Local layered raster editing, paint/shape/text tools, adjustments, undo/redo and portable projects |
 | 3D Scene Studio | WebGL primitive-based scene blockout, transforms, materials and portable scenes |
+| Creative Lab | 2D character pose references, image-derived OBJ relief meshes, multitrack audio mixing, color-key cutouts, video frame extraction, moodboards and 360° panorama viewing |
 | Video Studio | Multitrack local video/audio timeline, trimming, title overlays, portable projects and WebM export where supported |
 | Productivity Workspace | Writer, multi-sheet spreadsheet, tasks, notes, calendar, forms and local backup |
 | Office interoperability | DOCX import/export and XLSX multi-worksheet import/export with documented format limitations |
@@ -32,6 +33,7 @@ No account or subscription is required. Most processing in this MVP happens loca
 ## Project files
 
 - `index.html` — complete browser app
+- `creative-lab.html` — local-first pose, image-relief, audio mixing, cutout, frame extraction, moodboard and panorama tools
 - `productivity.html`, `productivity-sheet-engine.js` and `productivity-interoperability.js` — local-first productivity suite and Office format helpers
 - `portal.html`, `portal-enhancements.js` and `portal-news.js` — independent Yahoo-inspired portal, local drafts/contacts, calendar export, backup tools and RSS/Atom reader
 - `LICENSE` — MIT License
@@ -231,3 +233,20 @@ DOCX import restores safe internal bookmark targets from Word `w:bookmarkStart` 
 ### Recent spreadsheet formula updates
 
 The spreadsheet formula engine now also supports **SUMIFS** and **AVERAGEIFS** for conditional aggregation across multiple criteria. Both functions accept a sum/average range followed by one or more range-and-criterion pairs (for example, `=SUMIFS(C2:C5,A2:A5,"Apples",B2:B5,">10")`). Each criteria range must contain the same number of cells as the result range; mismatched dimensions return `#VALUE!`. `AVERAGEIFS` returns `#DIV/0!` when no numeric cells satisfy all criteria. The Office interoperability regression page includes checks for multiple criteria, range-size mismatches and no-match averages. The SUMIF regression expectation for values greater than 10 is 39.
+
+## Creative Lab
+
+Open \`creative-lab.html\` from the home page for additional local-first creator workflows:
+
+- **Character Pose Reference:** drag joints on a 2D mannequin, mirror a pose, and export PNG or editable JSON pose data. This is a 2D blocking/reference tool, not a full 3D rig or animation system.
+- **Image-to-3D Relief:** convert image luminance into a triangulated height-field mesh and export Wavefront OBJ. This produces a relief surface, not an AI-generated watertight object or detailed full 3D reconstruction.
+- **Multitrack Audio Mixer:** import multiple local audio tracks, adjust gain and stereo pan, mute tracks, trim their ends, play a browser mix and render a stereo WAV file. Codec support and memory limits depend on the browser and device.
+- **Background Cutout:** select a uniform background color and remove matching pixels to transparent PNG. This is color-keying, not semantic AI background removal; it works best on evenly colored backgrounds.
+- **Video Frame Extractor:** seek a local video and export the current frame as PNG.
+- **Moodboard:** collect local image references with notes and export/import a portable JSON board.
+- **360° Panorama Viewer:** drag horizontally through an equirectangular panorama. It is a simple viewer, not a generated or navigable 3D world.
+
+Creative Lab processes selected media in the browser and does not upload it to an OpenCreative server. The app imposes practical per-file limits on selected tools; keep independent copies of important source media and exported projects. Use a current browser and HTTPS or localhost for microphone/audio APIs where required. Touch interactions are supported by pointer events, but iPhone Safari and other physical devices still need dedicated testing.
+
+**AI-provider-dependent capabilities are not included as working generators yet.** Text/image-to-image generation, AI video generation, AI music/speech generation, semantic background removal, and model-generated full 3D meshes require a secure backend, provider credentials, model selection, usage controls and privacy review. Creative Lab deliberately does not display fake generation controls or embed secret API keys in browser code.
+
