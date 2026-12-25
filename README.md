@@ -196,16 +196,20 @@ Open `video-studio.html` for the local-first multitrack video editor. It imports
 
 ## Latest verified browser test run
 
-The GitHub Actions workflow **Creative Canvas and Office regression** completed successfully on 10 December 2026 (run #65, commit `d90a496dd6337e7056cfbd9312e1cd22833e5e07`). The run used headless Chromium on an Ubuntu 24.04 GitHub-hosted runner. All listed checks passed:
+The GitHub Actions workflow **Creative Canvas and Office regression** completed successfully on 25 December 2026 (run #119, commit `4aef249bdc4f44abd4dead4d161459828cbee2e6`). The run used headless Chromium on a GitHub-hosted Ubuntu runner. The recorded jobs passed, including:
 
-- Productivity workspace and Creative Canvas syntax/unit checks
+- Productivity and Creative Canvas unit/regression checks
 - Creative Studio Pro browser smoke test
 - 3D Scene Studio browser smoke test
 - Multitrack Video Studio browser smoke test
-- Creative Canvas browser smoke test
+- Storyboard & Continuity Studio browser smoke test
+- 3D Character Pose Studio browser smoke test
+- Creative Canvas browser smoke test at a 390 px mobile viewport, covering layers, text, moodboard, PNG export and editable project export
+- OpenCreative API integration browser smoke test
+- OpenCreative Command Center browser smoke test and unit coverage
 - DOCX/XLSX Office interoperability regression tests
 
-This result confirms the automated Chromium checks for that commit only. It is not a physical-device test and does not certify iPhone Safari, other browsers, every device, or every workflow. See the [workflow run and job details](https://github.com/vasanthakv8838-creator/OpenCreative/actions/runs/48537570074) for the recorded result.
+This is the latest recorded automated Chromium result for the listed commit. It confirms the tested flows on that CI runner only; it is not a physical-device test and does not certify iPhone Safari, every browser, every device, or every workflow. If a user still encounters a Canvas failure, the exact browser/device and error are needed to reproduce a different failure. See the [workflow run and job details](https://github.com/vasanthakv8838-creator/OpenCreative/actions/runs/51787268403).
 
 
 ## Storyboard & Continuity Studio
