@@ -14,7 +14,7 @@ try{
  await page.locator("#view").waitFor();
  assert.equal(await page.locator("#joint option").count(),13);
  await page.locator("#joint").selectOption("elbowL");
- await page.locator("#depth").fill("0.8");await page.locator("#depth").dispatchEvent("input");
+ await page.locator("#depth").evaluate(el=>{el.value="0.8";el.dispatchEvent(new Event("input",{bubbles:true}))});
  const depth=await page.locator("#depth").inputValue();assert.equal(depth,"0.8");
  const [pose]=await Promise.all([page.waitForEvent("download"),page.locator("#json").click()]);
  assert.equal(pose.suggestedFilename(),"opencreative-3d-pose.json");
