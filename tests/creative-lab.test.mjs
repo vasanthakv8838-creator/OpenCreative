@@ -23,4 +23,9 @@ test("Creative Lab exports portable local assets", () => {
 test("AI generation limitations are disclosed rather than mocked", () => {
   assert.match(html, /AI image\/video\/music generation/);
   assert.match(html, /does not pretend to provide those services/);
+  assert.match(html, /Start offset \\(s\\)/);
+  assert.match(html, /Fade in \\(s\\)/);
+  assert.match(html, /Fade out \\(s\\)/);
+  assert.match(html, /scheduleTrackGain/);
+  assert.match(html, /waveform/);
 });
