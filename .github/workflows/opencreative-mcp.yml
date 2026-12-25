@@ -1,0 +1,23 @@
+name: OpenCreative MCP checks
+on:
+  push:
+    paths:
+      - "creative-mcp/**"
+      - ".github/workflows/opencreative-mcp.yml"
+  pull_request:
+    paths:
+      - "creative-mcp/**"
+      - ".github/workflows/opencreative-mcp.yml"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: creative-mcp
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm test
