@@ -13,7 +13,8 @@ OpenCreative is a browser-based suite that combines creative editors, a local pr
 | Creative Canvas | Layered 2D composition, moodboards, portable projects and PNG export |
 | Creative Studio Pro | Local layered raster editing, paint/shape/text tools, adjustments, undo/redo and portable projects |
 | 3D Scene Studio | WebGL primitive-based scene blockout, transforms, materials and portable scenes |
-| Creative Lab | 2D character pose references, image-derived OBJ relief meshes, multitrack audio mixing, color-key cutouts, video frame extraction, moodboards and 360° panorama viewing |
+| Creative Lab | 2D character pose references, image-derived OBJ relief meshes, waveform-aware multitrack audio mixing with offsets/fades, color-key cutouts, video frame extraction, moodboards and 360° panorama viewing |
+| 3D Character Pose Studio | Editable 3D-coordinate mannequin joints, camera orbit, depth controls, pose mirroring and JSON/PNG export |
 | Video Studio | Multitrack local video/audio timeline, trimming, title overlays, portable projects and WebM export where supported |
 | Productivity Workspace | Writer, multi-sheet spreadsheet, tasks, notes, calendar, forms and local backup |
 | Office interoperability | DOCX import/export and XLSX multi-worksheet import/export with documented format limitations |
@@ -33,7 +34,8 @@ No account or subscription is required. Most processing in this MVP happens loca
 ## Project files
 
 - `index.html` — complete browser app
-- `creative-lab.html` — local-first pose, image-relief, audio mixing, cutout, frame extraction, moodboard and panorama tools
+- `creative-lab.html` — local-first pose, image-relief, waveform audio mixer, cutout, frame extraction, moodboard and panorama tools
+- `character-3d-studio.html` — editable 3D-coordinate mannequin pose blocking with depth and camera controls
 - `productivity.html`, `productivity-sheet-engine.js` and `productivity-interoperability.js` — local-first productivity suite and Office format helpers
 - `portal.html`, `portal-enhancements.js` and `portal-news.js` — independent Yahoo-inspired portal, local drafts/contacts, calendar export, backup tools and RSS/Atom reader
 - `LICENSE` — MIT License
@@ -255,3 +257,8 @@ Creative Lab processes selected media in the browser and does not upload it to a
 ## Secure AI provider gateway
 
 The optional `creative-api/` Node.js service defines an authenticated, provider-neutral server endpoint for image, video, music, speech, semantic background removal, image-to-3D, pose and scene generation. It validates request sizes and prompts, applies basic per-client rate limits, validates returned asset MIME types, and keeps provider credentials on the server. See [CREATIVE_AI_INTEGRATIONS.md](CREATIVE_AI_INTEGRATIONS.md) for setup and the adapter contract. **No AI provider is connected by default**, and the Creative Lab browser UI is not yet wired to this gateway; real generation requires a provider adapter, credentials, deployment hardening and usage controls. Run its tests with `node --test creative-api/server.test.mjs`.
+
+
+## 3D Character Pose Studio
+
+Open `character-3d-studio.html` to pose an articulated mannequin in 3D coordinates. Drag joints to adjust the pose, drag empty canvas space to orbit the camera, change the selected joint's depth, mirror the pose, and export PNG references or editable `opencreative-3d-pose-v1` JSON. The tool is dependency-free and runs locally. It is a 3D blocking/reference editor, not a skinned character mesh, inverse-kinematics solver, motion-capture system, rigging/weight-painting tool or animation timeline. Dedicated 3D animation and glTF character import/export remain future work.
