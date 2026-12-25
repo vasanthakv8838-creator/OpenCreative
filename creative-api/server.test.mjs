@@ -53,3 +53,17 @@ test("prompt and request-size limits are enforced", async () => {
     assert.equal(response.status, 413);
   });
 });
+
+test("browser API access requires an explicitly allowed origin and supports preflight", async () => {
+  await withServer({ token: "test-token-with-at-least-24-chars", allowedOrigins: ["https://opencreative.example"] }, async base => {
+    const allowed = await fetch(base + "/health", { headers: { origin: "https://opencreative.example" } });
+    assert.equal(allowed.status, 200);
+    assert.equal(allowed.headers.get("access-control-allow-origin"), "https://opencreative.example");
+    const preflight = await fetch(base + "/api/generate", { method: "OPTIONS", headers: { origin: "https://opencreative.example", "access-control-request-method": "POST", "access-control-request-headers": "authorization,content-type" } });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("access-control-allow-origin"), "https://opencreative.example");
+    const denied = await fetch(base + "/health", { headers: { origin: "https://evil.example" } });
+    assert.equal(denied.status, 403);
+    assert.equal(denied.headers.get("access-control-allow-origin"), null);
+  });
+});
