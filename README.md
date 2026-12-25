@@ -250,3 +250,8 @@ Creative Lab processes selected media in the browser and does not upload it to a
 
 **AI-provider-dependent capabilities are not included as working generators yet.** Text/image-to-image generation, AI video generation, AI music/speech generation, semantic background removal, and model-generated full 3D meshes require a secure backend, provider credentials, model selection, usage controls and privacy review. Creative Lab deliberately does not display fake generation controls or embed secret API keys in browser code.
 
+
+
+## Secure AI provider gateway
+
+The optional `creative-api/` Node.js service defines an authenticated, provider-neutral server endpoint for image, video, music, speech, semantic background removal, image-to-3D, pose and scene generation. It validates request sizes and prompts, applies basic per-client rate limits, validates returned asset MIME types, and keeps provider credentials on the server. See [CREATIVE_AI_INTEGRATIONS.md](CREATIVE_AI_INTEGRATIONS.md) for setup and the adapter contract. **No AI provider is connected by default**, and the Creative Lab browser UI is not yet wired to this gateway; real generation requires a provider adapter, credentials, deployment hardening and usage controls. Run its tests with `node --test creative-api/server.test.mjs`.
