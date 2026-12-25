@@ -122,6 +122,7 @@ const parseFormula = (source,stack) => {
         case"SUMIF":{
           if(args.length<2||args.length>3)return "#VALUE!";
           const criteriaValues=flattenValues(args[0]),sumValues=args.length===3?flattenValues(args[2]):criteriaValues;let total=0;
+          if(sumValues.length!==criteriaValues.length)return "#VALUE!";
           for(let index=0;index<criteriaValues.length;index++){
             const matched=criterionMatches(criteriaValues[index],args[1]);if(isFormulaError(matched))return matched;
             if(!matched)continue;
@@ -129,6 +130,39 @@ const parseFormula = (source,stack) => {
             if(typeof value==="number"&&Number.isFinite(value))total+=value;
           }
           return Number.isFinite(total)?total:"#NUM!";
+        }
+        case"AVERAGEIF":{
+          if(args.length<2||args.length>3)return "#VALUE!";
+          const criteriaValues=flattenValues(args[0]),averageValues=args.length===3?flattenValues(args[2]):criteriaValues;
+          if(averageValues.length!==criteriaValues.length)return "#VALUE!";
+          let total=0,count=0;
+          for(let index=0;index<criteriaValues.length;index++){
+            const matched=criterionMatches(criteriaValues[index],args[1]);if(isFormulaError(matched))return matched;
+            if(!matched)continue;
+            const value=averageValues[index]??"";if(isFormulaError(value))return value;
+            if(typeof value==="number"&&Number.isFinite(value)){total+=value;count++;}
+          }
+          return count?total/count:"#DIV/0!";
+        }
+        case"COUNTIFS":{
+          if(args.length<2||args.length%2!==0)return "#VALUE!";
+          const ranges=[];
+          for(let index=0;index<args.length;index+=2){
+            const values=flattenValues(args[index]);
+            if(ranges.length&&values.length!==ranges[0].length)return "#VALUE!";
+            ranges.push(values);
+          }
+          let count=0;
+          for(let row=0;row<ranges[0].length;row++){
+            let matches=true;
+            for(let pair=0;pair<ranges.length;pair++){
+              const matched=criterionMatches(ranges[pair][row],args[pair*2+1]);
+              if(isFormulaError(matched))return matched;
+              if(!matched){matches=false;break;}
+            }
+            if(matches)count++;
+          }
+          return count;
         }
         case"IF":return args[0]?args[1]:args[2]??false;
         case"AND":return flat.every(Boolean);
