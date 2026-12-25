@@ -164,6 +164,30 @@ const parseFormula = (source,stack) => {
           }
           return count;
         }
+        case"SUMIFS":
+        case"AVERAGEIFS":{
+          if(args.length<3||args.length%2!==1)return "#VALUE!";
+          const resultValues=flattenValues(args[0]),criteriaRanges=[];
+          for(let index=1;index<args.length;index+=2){
+            const values=flattenValues(args[index]);
+            if(values.length!==resultValues.length)return "#VALUE!";
+            criteriaRanges.push({values,criterion:args[index+1]});
+          }
+          let total=0,count=0;
+          for(let row=0;row<resultValues.length;row++){
+            let matches=true;
+            for(const range of criteriaRanges){
+              const matched=criterionMatches(range.values[row],range.criterion);
+              if(isFormulaError(matched))return matched;
+              if(!matched){matches=false;break;}
+            }
+            if(!matches)continue;
+            const value=resultValues[row];if(isFormulaError(value))return value;
+            if(typeof value==="number"&&Number.isFinite(value)){total+=value;count++;}
+          }
+          if(fn==="SUMIFS")return Number.isFinite(total)?total:"#NUM!";
+          return count?total/count:"#DIV/0!";
+        }
         case"IF":return args[0]?args[1]:args[2]??false;
         case"AND":return flat.every(Boolean);
         case"OR":return flat.some(Boolean);
