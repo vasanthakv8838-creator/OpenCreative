@@ -30,7 +30,7 @@ test("generation requires bearer authentication", async () => {
 });
 test("generation refuses unsupported kinds and missing providers", async () => {
   await withServer({ token: "test-token-with-at-least-24-chars" }, async base => {
-    assert.equal((await post(base, { kind: "unknown", prompt: "test" })).status, 503 === 0 ? 0 : 400);
+    assert.equal((await post(base, { kind: "unknown", prompt: "test" })).status, 400);
     assert.equal((await post(base, { kind: "image", prompt: "test" })).status, 503);
   });
 });
