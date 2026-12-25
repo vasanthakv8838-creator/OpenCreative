@@ -34,6 +34,7 @@ No account or subscription is required. Most processing in this MVP happens loca
 ## Project files
 
 - `index.html` — complete browser app
+- `opencreative-command-center.html` — searchable suite launcher with local favourites, recent tools, categories, keyboard search and portable settings
 - `creative-lab.html` — local-first pose, image-relief, waveform audio mixer, cutout, frame extraction, moodboard and panorama tools
 - `character-3d-studio.html` — editable 3D-coordinate mannequin pose blocking with depth and camera controls
 - `productivity.html`, `productivity-sheet-engine.js` and `productivity-interoperability.js` — local-first productivity suite and Office format helpers
@@ -269,3 +270,8 @@ Open `character-3d-studio.html` to pose an articulated mannequin in 3D coordinat
 The home page now includes an **OpenCreative API** integration screen at `creative-api-integration.html`. Connect an authorized deployed API base URL and access token, test the connection, choose an image/video/music/speech/background-removal/image-to-3D/pose/scene capability, submit a prompt with optional local reference files, and view returned media assets. The API URL is stored locally and the bearer token is kept only in tab-scoped session storage. The app does not request or store third-party provider keys.
 
 **Public access note:** the integration UI is part of the public OpenCreative app, but the project does not operate a shared public AI endpoint. An API owner must deploy the Node.js gateway, connect a real provider adapter, configure HTTPS and the exact `OPENCREATIVE_ALLOWED_ORIGINS` CORS allowlist, and manage access tokens, quotas and provider billing. See `CREATIVE_AI_INTEGRATIONS.md`.
+
+
+## OpenCreative Command Center
+
+Open `opencreative-command-center.html` from the home page to search the existing suite by tool name, capability or workflow. Pin frequently used tools, revisit recently opened tools, filter by category, and use Ctrl/⌘+K to jump to search. Launcher preferences are stored in this browser and can be exported/imported as a small JSON settings file. The Command Center is a launcher and preference manager; it does not claim that separate editors share live project state or that cloud collaboration is active.
