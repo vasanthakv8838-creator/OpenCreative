@@ -677,6 +677,21 @@
       window.OpenCreativeSheets.evaluateCell(0,1) === "#NAME?" &&
       window.OpenCreativeSheets.evaluateCell(0,2) === 5,
       "Unknown function names return #NAME?, propagate through arithmetic, and remain isolated in an unselected IF branch.");
+    window.OpenCreativeSheets.setWorkbook([{name:"Text functions",cells:[[
+      '=LEFT("OpenCreative",4)','=RIGHT("OpenCreative",7)','=MID("OpenCreative",5,8)',
+      '=TRIM("  Open   Creative  ")','=PROPER("open creative studio")',
+      '=CONCATENATE("Open","Creative")','=LEFT("abc",0)','=MID("abc",0,2)'
+    ]]}]);
+    assert(window.OpenCreativeSheets.evaluateCell(0,0)==="Open" &&
+      window.OpenCreativeSheets.evaluateCell(0,1)==="Creative" &&
+      window.OpenCreativeSheets.evaluateCell(0,2)==="Creative" &&
+      window.OpenCreativeSheets.evaluateCell(0,3)==="Open Creative" &&
+      window.OpenCreativeSheets.evaluateCell(0,4)==="Open Creative Studio" &&
+      window.OpenCreativeSheets.evaluateCell(0,5)==="OpenCreative",
+      "Spreadsheet text functions LEFT, RIGHT, MID, TRIM, PROPER and CONCATENATE return expected strings.");
+    assert(window.OpenCreativeSheets.evaluateCell(0,6)==="" &&
+      window.OpenCreativeSheets.evaluateCell(0,7)==="#VALUE!",
+      "Spreadsheet text functions accept zero-length extraction and reject invalid one-based MID positions.");
     window.OpenCreativeSheets.setWorkbook(originalWorkbook);
     assert(window.OpenCreativeSheets.formatNumber(46200, "date").includes("2026") &&
       window.OpenCreativeSheets.formatNumber(0.5, "time").includes("12:00") &&
