@@ -196,10 +196,30 @@ const parseFormula = (source,stack) => {
         case"ABS":return Math.abs(Number(args[0]||0));
         case"SQRT":{const n=numeric(args[0]);return isFormulaError(n)?n:n<0?"#NUM!":Math.sqrt(n);}
         case"POWER":{const a=numeric(args[0]),b=numeric(args[1]);if(isFormulaError(a))return a;if(isFormulaError(b))return b;const n=Math.pow(a,b);return Number.isFinite(n)?n:"#NUM!";}
-        case"CONCAT":return flat.join("");
-        case"LEN":return String(args[0]??"").length;
-        case"UPPER":return String(args[0]??"").toUpperCase();
-        case"LOWER":return String(args[0]??"").toLowerCase();
+        case"CONCAT":
+        case"CONCATENATE":return flat.map(value=>String(value??"")).join("");
+        case"LEN":return args.length===1?String(args[0]??"").length:"#VALUE!";
+        case"LEFT":
+        case"RIGHT":{
+          if(args.length<1||args.length>2)return "#VALUE!";
+          const count=args.length===1?1:Number(args[1]);
+          if(!Number.isInteger(count)||count<0)return "#VALUE!";
+          const value=String(args[0]??"");
+          return fn==="LEFT"?value.slice(0,count):(count===0?"":value.slice(-count));
+        }
+        case"MID":{
+          if(args.length!==3)return "#VALUE!";
+          const start=Number(args[1]),count=Number(args[2]);
+          if(!Number.isInteger(start)||start<1||!Number.isInteger(count)||count<0)return "#VALUE!";
+          return String(args[0]??"").slice(start-1,start-1+count);
+        }
+        case"TRIM":return args.length===1?String(args[0]??"").replace(/ +/g," ").trim():"#VALUE!";
+        case"PROPER":{
+          if(args.length!==1)return "#VALUE!";
+          return String(args[0]??"").toLowerCase().replace(/(^|[^A-Za-z0-9])([A-Za-z])/g,(_,prefix,letter)=>prefix+letter.toUpperCase());
+        }
+        case"UPPER":return args.length===1?String(args[0]??"").toUpperCase():"#VALUE!";
+        case"LOWER":return args.length===1?String(args[0]??"").toLowerCase():"#VALUE!";
         default:return "#NAME?";
       }
     }
