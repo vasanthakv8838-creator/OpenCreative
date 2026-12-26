@@ -678,7 +678,7 @@
       window.OpenCreativeSheets.evaluateCell(0,2) === 5,
       "Unknown function names return #NAME?, propagate through arithmetic, and remain isolated in an unselected IF branch.");
     window.OpenCreativeSheets.setWorkbook([{name:"Text functions",cells:[[
-      '=LEFT("OpenCreative",4)','=RIGHT("OpenCreative",7)','=MID("OpenCreative",5,8)',
+      '=LEFT("OpenCreative",4)','=RIGHT("OpenCreative",8)','=MID("OpenCreative",5,8)',
       '=TRIM("  Open   Creative  ")','=PROPER("open creative studio")',
       '=CONCATENATE("Open","Creative")','=LEFT("abc",0)','=MID("abc",0,2)'
     ]]}]);
