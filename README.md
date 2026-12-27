@@ -284,3 +284,8 @@ Open `opencreative-command-center.html` from the home page to search the existin
 ### Recent spreadsheet formula updates
 
 The local spreadsheet engine now supports additional common text functions: `LEFT`, `RIGHT`, `MID`, `TRIM`, `PROPER` and `CONCATENATE`. Extraction lengths and positions are validated, and invalid positions return `#VALUE!`. The Office regression suite exercises normal and boundary cases for these functions. This remains a documented subset of Excel formulas, not a complete calculation engine.
+
+
+### Cross-worksheet formula references
+
+OpenCreative Sheets supports direct cross-worksheet cell references and bounded ranges in formulas, including unquoted names such as `=Sales!B2`, ranges such as `=SUM(Sales!B2:B20)`, and quoted names containing spaces such as `='Quarter 1'!A1`. Sheet-name matching is case-insensitive. References to missing worksheets return `#REF!`, and circular references spanning worksheets return `#CYCLE`. Cross-sheet range endpoints must refer to the same worksheet. This is a practical subset of spreadsheet reference syntax, not full Excel formula compatibility.
