@@ -799,6 +799,22 @@
     assert(window.OpenCreativeSheets.evaluateCell(0,0)==="#CYCLE" && window.OpenCreativeSheets.evaluateCell(0,1)==="#CYCLE" && window.OpenCreativeSheets.evaluateCell(0,2)==="#CYCLE","Direct, indirect and dependent circular references return #CYCLE without unbounded recursion.");
     window.OpenCreativeSheets.setWorkbook(cycleWorkbook);
     window.OpenCreativeSheets.setWorkbook(errorLiteralWorkbook);
+    const crossSheetOriginal = window.OpenCreativeSheets.getWorkbook();
+    window.OpenCreativeSheets.setWorkbook([
+      {name:"Summary",cells:[["=Sales!B2","=SUM(Sales!B2:B4)","='Quarter 1'!A1","=SUM('Quarter 1'!A1:A3)","=sales!B3","=Missing!A1"]]},
+      {name:"Sales",cells:[["Item","Amount"],["Apples","10"],["Oranges","20"],["Pears","30"]]},
+      {name:"Quarter 1",cells:[["5"],["7"],["9"]]}
+    ]);
+    const crossSheetValues=[0,1,2,3,4,5].map(c=>window.OpenCreativeSheets.evaluateCell(0,c));
+    assert(crossSheetValues[0]===10 && crossSheetValues[1]===60 && crossSheetValues[2]===5 && crossSheetValues[3]===21 && crossSheetValues[4]===20 && crossSheetValues[5]==="#REF!",
+      "Cross-worksheet formulas resolve case-insensitive sheet names, quoted names with spaces, direct cells and bounded ranges; unknown sheets return #REF!.");
+    window.OpenCreativeSheets.setWorkbook([
+      {name:"Cycle A",cells:[["=Cycle B!A1"]]},
+      {name:"Cycle B",cells:[["=Cycle A!A1"]]}
+    ]);
+    assert(window.OpenCreativeSheets.evaluateCell(0,0)==="#CYCLE",
+      "Cross-worksheet circular references are detected without unbounded recursion.");
+    window.OpenCreativeSheets.setWorkbook(crossSheetOriginal);
     const safeLinkHtml = cleanImportedHtml('<p><a href="https://example.org/docs" target="_blank">Reference</a> <a href="javascript:alert(1)">Unsafe</a></p>');
     const safeLinkDoc = new DOMParser().parseFromString(safeLinkHtml, "text/html");
     assert(safeLinkDoc.querySelector('a[href="https://example.org/docs"]')?.textContent === "Reference" && safeLinkDoc.querySelector("a[href^=javascript]") === null,
