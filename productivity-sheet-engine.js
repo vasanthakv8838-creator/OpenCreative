@@ -21,12 +21,18 @@ const syncSheet = () => {
 syncSheet();
 const colLetters = n => {let out="";for(n++;n;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;return out;};
 const parseRef = ref => {const m=/^([A-Z]+)([1-9]\d*)$/i.exec(ref);if(!m)throw Error("#REF!");let c=0;for(const ch of m[1].toUpperCase())c=c*26+ch.charCodeAt(0)-64;const r=Number(m[2])-1;if(!Number.isSafeInteger(r)||r<0||r>=1048576||c<1||c>16384)throw Error("#REF!");return {r,c:c-1};};
-const rawAt = (r,c) => String(activeSheet().cells[r]?.[c] ?? "");
+const rawAt = (r,c,sheet=activeSheet()) => String(sheet.cells[r]?.[c] ?? "");
+const resolveSheetRef = value => {
+  const sheetName=value.sheetName.replace(/''/g,"'");
+  const sheet=data.sheets.find(item=>item.name.toLowerCase()===sheetName.toLowerCase());
+  if(!sheet)throw Error("#REF!");
+  return {sheet,ref:value.ref};
+};
 const isFormulaError = value => typeof value==="string" && /^#(?:DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A|CYCLE|ERROR)$/.test(value);
-const cellValue = (r,c,stack=[]) => {
-  const raw=rawAt(r,c); if(!raw.startsWith("=")) return raw.trim()!=="" && Number.isFinite(Number(raw)) ? Number(raw) : raw;
-  const key=r+":"+c; if(stack.includes(key))return "#CYCLE";
-  try{return parseFormula(raw.slice(1),[...stack,key]);}catch(error){return error&&error.message==="#REF!"?"#REF!":"#ERROR";}
+const cellValue = (r,c,stack=[],sheet=activeSheet()) => {
+  const raw=rawAt(r,c,sheet); if(!raw.startsWith("=")) return raw.trim()!=="" && Number.isFinite(Number(raw)) ? Number(raw) : raw;
+  const key=sheet.id+":"+r+":"+c; if(stack.includes(key))return "#CYCLE";
+  try{return parseFormula(raw.slice(1),[...stack,key],sheet);}catch(error){return error&&error.message==="#REF!"?"#REF!":"#ERROR";}
 };
 const tokenize = source => {
   const out=[]; let i=0;
@@ -35,6 +41,8 @@ const tokenize = source => {
     const rest=source.slice(i);
     const errorToken=rest.match(/^#(?:DIV\/0!|VALUE!|REF!|NAME\?|NUM!|N\/A|CYCLE|ERROR)/i);
     if(errorToken){out.push({type:"error",value:errorToken[0].toUpperCase()});i+=errorToken[0].length;continue;}
+    const qualified=rest.match(/^(?:'((?:[^']|'')+)'|([A-Za-z_][A-Za-z0-9_.]*))!(\$?[A-Z]{1,3}\$?[1-9]\d*)/i);
+    if(qualified){out.push({type:"sheetref",value:{sheetName:qualified[1]||qualified[2],ref:qualified[3].replace(/\$/g,"").toUpperCase()}});i+=qualified[0].length;continue;}
     const m=rest.match(/^(?:(\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|("(?:[^"]|"")*")|(\$?[A-Z]{1,3}\$?[1-9]\d*)|([A-Za-z_][A-Za-z0-9_]*)|(<=|>=|<>|!=|==|[+\-*\/^%(),:<>]))/);
     if(!m)throw Error("Unexpected character");
     const raw=m[0]; let type="op",value=raw;
@@ -46,21 +54,22 @@ const tokenize = source => {
   }
   return out;
 };
-const parseFormula = (source,stack) => {
+const parseFormula = (source,stack,sheet=activeSheet()) => {
   let t=tokenize(source),p=0;
   const peek=()=>t[p], take=()=>t[p++];
   const accept=v=>peek()&&peek().value===v?(p++,true):false;
   const expect=v=>{if(!accept(v))throw Error("Expected "+v);};
   const flatten=x=>Array.isArray(x)?x.flat(Infinity):[x];
   const numeric=x=>{if(isFormulaError(x))return x;if(x===""||x===null||x===undefined)return 0;if(typeof x==="boolean")return x?1:0;const n=Number(x);return Number.isFinite(n)?n:"#VALUE!";};
-  const refVal=ref=>{const q=parseRef(ref);return cellValue(q.r,q.c,stack);};
+  const refVal=(ref,targetSheet=sheet)=>{const q=parseRef(ref);return cellValue(q.r,q.c,stack,targetSheet);};
   const compare=(a,op,b)=>{if(isFormulaError(a))return a;if(isFormulaError(b))return b;const x=typeof a==="number"?a:String(a).toLowerCase(),y=typeof b==="number"?b:String(b).toLowerCase();switch(op){case"=":case"==":return x===y;case"<>":case"!=":return x!==y;case">":return x>y;case"<":return x<y;case">=":return x>=y;case"<=":return x<=y;}};
   const primary=()=>{
     const token=take();if(!token)throw Error("Missing value");
     if(token.type==="number"||token.type==="string"||token.type==="error")return token.value;
-    if(token.type==="ref"){
-      if(accept(":")){const end=take();if(!end||end.type!=="ref")throw Error("Bad range");const a=parseRef(token.value),b=parseRef(end.value),rowStart=Math.min(a.r,b.r),rowEnd=Math.max(a.r,b.r),colStart=Math.min(a.c,b.c),colEnd=Math.max(a.c,b.c),rangeSize=(rowEnd-rowStart+1)*(colEnd-colStart+1);if(rangeSize>10000)return "#NUM!";return {__range:true,*[Symbol.iterator](){for(let r=rowStart;r<=rowEnd;r++)for(let c=colStart;c<=colEnd;c++)yield cellValue(r,c,stack);}};}
-      return refVal(token.value);
+    if(token.type==="ref"||token.type==="sheetref"){
+      const target=token.type==="sheetref"?resolveSheetRef(token.value):{sheet,ref:token.value};
+      if(accept(":")){const end=take();if(!end||(end.type!=="ref"&&end.type!=="sheetref"))throw Error("Bad range");const endTarget=end.type==="sheetref"?resolveSheetRef(end.value):target;if(endTarget.sheet.id!==target.sheet.id)throw Error("#REF!");const a=parseRef(target.ref),b=parseRef(endTarget.ref),rowStart=Math.min(a.r,b.r),rowEnd=Math.max(a.r,b.r),colStart=Math.min(a.c,b.c),colEnd=Math.max(a.c,b.c),rangeSize=(rowEnd-rowStart+1)*(colEnd-colStart+1);if(rangeSize>10000)return "#NUM!";return {__range:true,*[Symbol.iterator](){for(let r=rowStart;r<=rowEnd;r++)for(let c=colStart;c<=colEnd;c++)yield cellValue(r,c,stack,target.sheet);}};}
+      return refVal(target.ref,target.sheet);
     }
     if(token.type==="name"){
       if(token.value==="TRUE")return true;if(token.value==="FALSE")return false;
