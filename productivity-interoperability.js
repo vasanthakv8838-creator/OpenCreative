@@ -808,7 +808,7 @@
     ]);
     const crossSheetValues=[0,1,2,3,4,5].map(c=>window.OpenCreativeSheets.evaluateCell(0,c));
     assert(crossSheetValues[0]===10 && crossSheetValues[1]===60 && crossSheetValues[2]===5 && crossSheetValues[3]===21 && crossSheetValues[4]===20 && crossSheetValues[5]==="#REF!",
-      "Cross-worksheet formulas resolve case-insensitive sheet names, quoted names with spaces, direct cells and bounded ranges; unknown sheets return #REF!.");
+      "Cross-worksheet formulas resolve case-insensitive sheet names, quoted names with spaces, direct cells and bounded ranges; unknown sheets return #REF!. Actual values: "+JSON.stringify(crossSheetValues));
     window.OpenCreativeSheets.setWorkbook([
       {name:"Cycle A",cells:[["=Cycle B!A1"]]},
       {name:"Cycle B",cells:[["=Cycle A!A1"]]}
