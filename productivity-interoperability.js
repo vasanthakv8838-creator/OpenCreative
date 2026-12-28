@@ -10,7 +10,7 @@
     document.head.appendChild(s);
   });
   const deps = {
-    mammoth: "https://cdn.jsdelivr.net/npm/mammoth@1.9.0/mammoth.browser.min.js",
+    mammoth: "https://cdn.jsdelivr.net/npm/mammoth@1.13.1/mammoth.browser.min.js",
     jszip: "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js",
     exceljs: "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"
   };
