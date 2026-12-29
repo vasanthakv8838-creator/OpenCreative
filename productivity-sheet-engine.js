@@ -72,7 +72,7 @@ const parseFormula = (source,stack,sheet=activeSheet()) => {
     }
     if(token.type==="sheetref"){
       const target=resolveSheetRef(token.value);
-      if(accept(":")){const end=take();if(!end||(end.type!=="ref"&&end.type!=="sheetref"))throw Error("Bad range");const endTarget=end.type==="sheetref"?resolveSheetRef(end.value):target;if(endTarget.sheet.id!==target.sheet.id)throw Error("#REF!");const a=parseRef(target.ref),b=parseRef(endTarget.ref),rowStart=Math.min(a.r,b.r),rowEnd=Math.max(a.r,b.r),colStart=Math.min(a.c,b.c),colEnd=Math.max(a.c,b.c),rangeSize=(rowEnd-rowStart+1)*(colEnd-colStart+1);if(rangeSize>10000)return "#NUM!";return {__range:true,*[Symbol.iterator](){for(let r=rowStart;r<=rowEnd;r++)for(let c=colStart;c<=colEnd;c++)yield cellValue(r,c,stack,target.sheet);}};}
+      if(accept(":")){const end=take();if(!end||(end.type!=="ref"&&end.type!=="sheetref"))throw Error("Bad range");const endTarget=end.type==="sheetref"?resolveSheetRef(end.value):target;if(endTarget.sheet.id!==target.sheet.id)throw Error("#REF!");const endRef=end.type==="sheetref"?endTarget.ref:end.value;const a=parseRef(target.ref),b=parseRef(endRef),rowStart=Math.min(a.r,b.r),rowEnd=Math.max(a.r,b.r),colStart=Math.min(a.c,b.c),colEnd=Math.max(a.c,b.c),rangeSize=(rowEnd-rowStart+1)*(colEnd-colStart+1);if(rangeSize>10000)return "#NUM!";return {__range:true,*[Symbol.iterator](){for(let r=rowStart;r<=rowEnd;r++)for(let c=colStart;c<=colEnd;c++)yield cellValue(r,c,stack,target.sheet);}};}
       return refVal(target.ref,target.sheet);
     }
     if(token.type==="name"){
