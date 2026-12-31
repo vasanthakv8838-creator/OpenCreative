@@ -464,10 +464,14 @@
     if (reopened.worksheets.length !== sheets.length) {
       throw new Error("The generated workbook did not reopen with the expected worksheet count.");
     }
-    let checked = 0, styled = 0, bordered = 0;
+    let checked = 0, styled = 0, bordered = 0, merged = 0;
     sheets.forEach((sheet, index) => {
       const ws = reopened.getWorksheet(names[index]);
       if (!ws) throw new Error("Worksheet verification failed for " + names[index] + ".");
+      const expectedMerges=Array.isArray(sheet.merges)?sheet.merges:[];
+      const actualMerges=ws.model.merges||[];
+      if(expectedMerges.length!==actualMerges.length||expectedMerges.some(range=>!actualMerges.includes(range)))throw new Error("Merged-cell verification failed for worksheet " + names[index] + ".");
+      merged+=actualMerges.length;
       sheet.cells.forEach((row, r) => row.forEach((value, c) => {
         const expected = String(value ?? ""), cell = ws.getCell(r + 1, c + 1);
         const style = sheet.styles && sheet.styles[r + ":" + c] || {};
@@ -517,7 +521,7 @@
         if (hasExportStyle(style)) styled++;
       }));
     });
-    return {checked, styled, bordered};
+    return {checked, styled, bordered, merged};
   };
   const buildXlsxBuffer = async sheets => {
     if (!sheets.length || sheets.length > MAX_XLSX_SHEETS) throw new Error("A workbook must contain 1 to " + MAX_XLSX_SHEETS + " worksheets.");
@@ -548,6 +552,10 @@
         }
         applyExcelJsStyle(cell, style);
       }));
+      (Array.isArray(sheet.merges)?sheet.merges:[]).forEach(range=>{
+        if(typeof range!=="string")throw new Error("Worksheet contains an invalid merged-cell range.");
+        worksheet.mergeCells(range);
+      });
     });
     const bytes = await workbook.xlsx.writeBuffer();
     const verification = await verifyExcelJsRoundTrip(bytes, sheets, names);
@@ -623,7 +631,7 @@
             if (Object.keys(style).length) styles[(r - 1) + ":" + (c - 1)] = style;
           }
         }
-        return {name, cells, styles};
+        return {name, cells, styles, merges:[...(worksheet.model.merges||[])]};
       });
       if (apply) {
         if (window.OpenCreativeSheets) window.OpenCreativeSheets.setWorkbook(imported);
@@ -710,6 +718,7 @@
     assert(parsed.length === 1 && parsed[0].name === "Office regression", "XLSX import restores the worksheet name.");
     const externalWorkbook = new ExcelJS.Workbook();
     const externalFirst = externalWorkbook.addWorksheet("External fixture");
+    externalFirst.mergeCells("A1:B2");
     externalFirst.getCell("C3").value = "Sparse cell";
     externalFirst.getCell("D3").value = {formula:"1+2", result:3};
     externalFirst.getCell("C3").font = {bold:true};
@@ -726,10 +735,16 @@
     const externalParsed = await importXlsx(new File([externalBytes], "external-fixture.xlsx", {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}), false);
     assert(externalParsed.length === 2 && externalParsed[0].cells.length === 3 && externalParsed[0].cells[2][2] === "Sparse cell" &&
       externalParsed[0].cells[2][3] === "=1+2" && externalParsed[0].cells[1][4] === "=SUM(A2:A2)" &&
-      externalParsed[0].cells[2][4] === "=SUM(A3:A3)" && externalParsed[0].cells[1][5] === "#DIV/0!", "Independent XLSX fixture preserves sparse coordinates, ordinary formulas, translated shared-formula followers and cached cell error values.");
+      externalParsed[0].cells[2][4] === "=SUM(A3:A3)" && externalParsed[0].cells[1][5] === "#DIV/0!" &&
+      externalParsed[0].merges.includes("A1:B2"), "Independent XLSX fixture preserves sparse coordinates, formulas, cached errors and merged-cell ranges.");
     assert(externalParsed[0].styles["2:2"].bold === true && externalParsed[0].styles["2:2"].numberFormat === "date" &&
       externalParsed[1].cells[1][1] === "42" && externalParsed[1].styles["1:1"].background === "#FFCC00",
       "Independent XLSX fixture restores font, date, fill and numeric cell data.");
+    const mergedBytes=await buildXlsxBuffer(externalParsed);
+    const mergedReopened=new ExcelJS.Workbook();
+    await mergedReopened.xlsx.load(mergedBytes.bytes);
+    assert(mergedReopened.getWorksheet("External fixture").model.merges.includes("A1:B2") && mergedBytes.verification.merged===1,
+      "XLSX import/export round-trip preserves merged-cell ranges.");
     assert(JSON.stringify(window.OpenCreativeSheets.getWorkbook()) === beforeImport,
       "Non-applying XLSX regression imports leave the user's active workbook unchanged.");
     const validAudit = await inspectOfficeArchive(built.bytes, "xlsx");
