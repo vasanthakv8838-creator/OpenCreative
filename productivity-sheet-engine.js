@@ -7,7 +7,8 @@ if (!Array.isArray(data.sheets) || !data.sheets.length) {
 }
 data.sheets = data.sheets.map((s,i) => ({
   id:String(s.id || ("sheet-"+i)), name:String(s.name || ("Sheet"+(i+1))),
-  cells:Array.isArray(s.cells)?s.cells:sheetDefaults(), styles:s.styles && typeof s.styles==="object"?s.styles:{}
+  cells:Array.isArray(s.cells)?s.cells:sheetDefaults(), styles:s.styles && typeof s.styles==="object"?s.styles:{},
+  merges:Array.isArray(s.merges)?s.merges.filter(value=>typeof value==="string"&&/^[A-Z]{1,3}[1-9]\\d*:[A-Z]{1,3}[1-9]\\d*$/i.test(value)):[]
 }));
 let activeSheetId = data.activeSheetId && data.sheets.some(s=>s.id===data.activeSheetId) ? data.activeSheetId : data.sheets[0].id;
 let selectedCell = {r:0,c:0}, sortDescending = false;
@@ -20,6 +21,11 @@ const syncSheet = () => {
 };
 syncSheet();
 const colLetters = n => {let out="";for(n++;n;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;return out;};
+const mergeBounds = range => {
+  const match=/^([A-Z]{1,3}[1-9]\\d*):([A-Z]{1,3}[1-9]\\d*)$/i.exec(String(range||""));
+  if(!match)return null;
+  try{const a=parseRef(match[1]),b=parseRef(match[2]);if(a.r>b.r||a.c>b.c||(a.r===b.r&&a.c===b.c))return null;return {r:a.r,c:a.c,rowSpan:b.r-a.r+1,colSpan:b.c-a.c+1};}catch{return null;}
+};
 const parseRef = ref => {const m=/^([A-Z]+)([1-9]\d*)$/i.exec(ref);if(!m)throw Error("#REF!");let c=0;for(const ch of m[1].toUpperCase())c=c*26+ch.charCodeAt(0)-64;const r=Number(m[2])-1;if(!Number.isSafeInteger(r)||r<0||r>=1048576||c<1||c>16384)throw Error("#REF!");return {r,c:c-1};};
 const rawAt = (r,c,sheet=activeSheet()) => String(sheet.cells[r]?.[c] ?? "");
 const resolveSheetRef = value => {
@@ -309,19 +315,23 @@ const renderSheet = () => {
   syncSheet();const s=activeSheet(),table=byId("sheetTable");if(!table)return;
   renderTabs();
   const filter=(byId("sheetFilter")?.value||"").trim().toLowerCase();
+  const mergeStarts=new Map(),mergeCovered=new Set();
+  (s.merges||[]).forEach(range=>{const bounds=mergeBounds(range);if(!bounds||bounds.r+bounds.rowSpan>rows||bounds.c+bounds.colSpan>cols)return;mergeStarts.set(bounds.r+":"+bounds.c,bounds);for(let mr=bounds.r;mr<bounds.r+bounds.rowSpan;mr++)for(let mc=bounds.c;mc<bounds.c+bounds.colSpan;mc++)if(mr!==bounds.r||mc!==bounds.c)mergeCovered.add(mr+":"+mc);});
   let out='<thead><tr><th class="rowhead">#</th>'+Array.from({length:cols},(_,c)=>'<th>'+colLetters(c)+'</th>').join("")+'</tr></thead><tbody>';
   for(let r=0;r<rows;r++){
     const rowText=s.cells[r].map((v,c)=>String(cellValue(r,c))).join(" ").toLowerCase();
     const hidden=filter&&!rowText.includes(filter);
     out+='<tr data-row="'+r+'"'+(hidden?' style="display:none"':"")+'><th class="rowhead">'+(r+1)+'</th>';
     for(let c=0;c<cols;c++){
+      if(mergeCovered.has(r+":"+c))continue;
+      const merge=mergeStarts.get(r+":"+c);
       const st=styleFor(r,c),css=[];
       if(st.bold)css.push("font-weight:700");if(st.italic)css.push("font-style:italic");
       if(st.align&&["left","center","right"].includes(st.align))css.push("text-align:"+st.align);
       if(safeColor(st.color))css.push("color:"+st.color);if(safeColor(st.background))css.push("background-color:"+st.background);
       if(st.border)css.push("box-shadow:inset 0 0 0 1px #9aa7c1");
       const raw=rawAt(r,c),shown=displayValue(r,c);
-      out+='<td><input data-r="'+r+'" data-c="'+c+'" aria-label="'+colLetters(c)+(r+1)+'" value="'+escapeHtml(shown)+'" style="'+css.join(";")+'" title="'+escapeHtml(raw)+'"></td>';
+      out+='<td'+(merge?' colspan="'+merge.colSpan+'" rowspan="'+merge.rowSpan+'"':'')+'><input data-r="'+r+'" data-c="'+c+'" aria-label="'+colLetters(c)+(r+1)+'" value="'+escapeHtml(shown)+'" style="'+css.join(";")+'" title="'+escapeHtml(raw)+'"></td>';
     }out+="</tr>";
   }out+="</tbody>";table.innerHTML=out;
   table.querySelectorAll("input[data-r]").forEach(input=>{
@@ -371,9 +381,9 @@ const bind = () => {
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{bind();renderSheet();},{once:true});else{bind();renderSheet();}
 window.OpenCreativeSheets={
   numberFormats,normalizeNumberFormat,formatNumber,serializeCsv:()=>csvSerialize(activeSheet().cells,(r,c)=>cellValue(r,c)),
-  getWorkbook:()=>data.sheets.map(s=>({name:s.name,cells:s.cells,styles:s.styles})),
+  getWorkbook:()=>data.sheets.map(s=>({name:s.name,cells:s.cells,styles:s.styles,merges:[...(s.merges||[])]})),
   evaluateCell:(r,c)=>cellValue(Number(r),Number(c)),
-  setWorkbook:sheets=>{if(!Array.isArray(sheets)||!sheets.length)throw Error("Workbook needs at least one sheet");data.sheets=sheets.map((s,i)=>({id:"import-"+i+"-"+Date.now(),name:String(s.name||"Sheet"+(i+1)).slice(0,31),cells:s.cells,styles:s.styles||{}}));activeSheetId=data.sheets[0].id;syncSheet();persist();renderSheet();},
+  setWorkbook:sheets=>{if(!Array.isArray(sheets)||!sheets.length)throw Error("Workbook needs at least one sheet");data.sheets=sheets.map((s,i)=>({id:"import-"+i+"-"+Date.now(),name:String(s.name||"Sheet"+(i+1)).slice(0,31),cells:s.cells,styles:s.styles||{},merges:Array.isArray(s.merges)?s.merges.filter(value=>mergeBounds(value)):[]}));activeSheetId=data.sheets[0].id;syncSheet();persist();renderSheet();},
   setImportedStyles:(sheetIndex,styles)=>{if(data.sheets[sheetIndex])data.sheets[sheetIndex].styles=styles||{};persist();renderSheet();}
 };
 })();
