@@ -289,3 +289,5 @@ The local spreadsheet engine now supports additional common text functions: `LEF
 ### Cross-worksheet formula references
 
 OpenCreative Sheets supports direct cross-worksheet cell references and bounded ranges in formulas, including unquoted names such as `=Sales!B2`, ranges such as `=SUM(Sales!B2:B20)`, and quoted names containing spaces such as `='Quarter 1'!A1`. Sheet-name matching is case-insensitive. References to missing worksheets return `#REF!`, and circular references spanning worksheets return `#CYCLE`. Cross-sheet range endpoints must refer to the same worksheet. This is a practical subset of spreadsheet reference syntax, not full Excel formula compatibility.
+
+**XLSX merged cells:** XLSX import/export preserves merged-cell range metadata, and the Sheets grid renders imported merged ranges with their row and column spans. Merged ranges are retained during workbook round trips; creating or editing merge ranges directly in the Sheets UI is not yet exposed.
