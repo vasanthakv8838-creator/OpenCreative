@@ -8,7 +8,7 @@ if (!Array.isArray(data.sheets) || !data.sheets.length) {
 data.sheets = data.sheets.map((s,i) => ({
   id:String(s.id || ("sheet-"+i)), name:String(s.name || ("Sheet"+(i+1))),
   cells:Array.isArray(s.cells)?s.cells:sheetDefaults(), styles:s.styles && typeof s.styles==="object"?s.styles:{},
-  merges:Array.isArray(s.merges)?s.merges.filter(value=>typeof value==="string"&&/^[A-Z]{1,3}[1-9]\\d*:[A-Z]{1,3}[1-9]\\d*$/i.test(value)):[]
+  merges:Array.isArray(s.merges)?s.merges.filter(value=>typeof value==="string"&&/^[A-Z]{1,3}[1-9]\d*:[A-Z]{1,3}[1-9]\d*$/i.test(value)):[]
 }));
 let activeSheetId = data.activeSheetId && data.sheets.some(s=>s.id===data.activeSheetId) ? data.activeSheetId : data.sheets[0].id;
 let selectedCell = {r:0,c:0}, sortDescending = false;
@@ -22,7 +22,7 @@ const syncSheet = () => {
 syncSheet();
 const colLetters = n => {let out="";for(n++;n;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;return out;};
 const mergeBounds = range => {
-  const match=/^([A-Z]{1,3}[1-9]\\d*):([A-Z]{1,3}[1-9]\\d*)$/i.exec(String(range||""));
+  const match=/^([A-Z]{1,3}[1-9]\d*):([A-Z]{1,3}[1-9]\d*)$/i.exec(String(range||""));
   if(!match)return null;
   try{const a=parseRef(match[1]),b=parseRef(match[2]);if(a.r>b.r||a.c>b.c||(a.r===b.r&&a.c===b.c))return null;return {r:a.r,c:a.c,rowSpan:b.r-a.r+1,colSpan:b.c-a.c+1};}catch{return null;}
 };
