@@ -774,6 +774,7 @@
     assert(externalParsed[0].validations["1:6"]?.type==="whole" && externalParsed[0].validations["1:6"]?.formulae[1]===100,
       "Independent XLSX fixture imports supported cell data-validation rules.");
     const mergedBytes=await buildXlsxBuffer(externalParsed);
+    assert(mergedBytes.verification.validated===1, "XLSX export writes and verifies supported data-validation rules.");
     const mergedReopened=new ExcelJS.Workbook();
     await mergedReopened.xlsx.load(mergedBytes.bytes);
     assert(mergedReopened.getWorksheet("External fixture").model.merges.includes("A1:B2") && mergedBytes.verification.merged===1,
