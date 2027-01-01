@@ -575,7 +575,7 @@
       }));
       Object.entries(sheet.validations||{}).forEach(([key,value])=>{
         const parts=key.split(":").map(Number);
-        if(parts.length!==2||parts.some(n=>!Number.isInteger(n)||n<0||n>=MAX_XLSX_ROWS)) throw new Error("Worksheet contains an invalid data-validation cell address.");
+        if(parts.length!==2||!Number.isInteger(parts[0])||!Number.isInteger(parts[1])||parts[0]<0||parts[0]>=MAX_XLSX_ROWS||parts[1]<0||parts[1]>=MAX_XLSX_COLS) throw new Error("Worksheet contains an invalid data-validation cell address.");
         const rule=sanitizeXlsxValidation(value);
         if(!rule) throw new Error("Worksheet contains an unsupported data-validation rule.");
         worksheet.getCell(parts[0]+1,parts[1]+1).dataValidation=rule;
