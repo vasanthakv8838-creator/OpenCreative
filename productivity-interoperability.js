@@ -458,19 +458,39 @@
     }
     return label + (r + 1);
   };
+  const sanitizeXlsxValidation = value => {
+    if(!value || typeof value !== "object" || Array.isArray(value)) return null;
+    const types = new Set(["list","whole","decimal","date","textLength","custom"]);
+    const operators = new Set(["between","notBetween","equal","notEqual","greaterThan","lessThan","greaterThanOrEqual","lessThanOrEqual"]);
+    if(!types.has(value.type)) return null;
+    const result = {type:value.type};
+    if(value.operator && operators.has(value.operator)) result.operator=value.operator;
+    if(value.allowBlank===true) result.allowBlank=true;
+    if(Array.isArray(value.formulae)&&value.formulae.length<=2&&value.formulae.every(v=>["string","number"].includes(typeof v))) result.formulae=value.formulae.slice();
+    for(const key of ["showInputMessage","showErrorMessage"]) if(value[key]===true) result[key]=true;
+    for(const key of ["promptTitle","prompt","errorTitle","error","errorStyle"]) if(typeof value[key]==="string") result[key]=value[key].slice(0,255);
+    return result;
+  };
   const verifyExcelJsRoundTrip = async (bytes, sheets, names) => {
     const reopened = new ExcelJS.Workbook();
     await reopened.xlsx.load(bytes);
     if (reopened.worksheets.length !== sheets.length) {
       throw new Error("The generated workbook did not reopen with the expected worksheet count.");
     }
-    let checked = 0, styled = 0, bordered = 0, merged = 0;
+    let checked = 0, styled = 0, bordered = 0, merged = 0, validated = 0;
     sheets.forEach((sheet, index) => {
       const ws = reopened.getWorksheet(names[index]);
       if (!ws) throw new Error("Worksheet verification failed for " + names[index] + ".");
       const expectedMerges=Array.isArray(sheet.merges)?sheet.merges:[];
       const actualMerges=ws.model.merges||[];
       if(expectedMerges.length!==actualMerges.length||expectedMerges.some(range=>!actualMerges.includes(range)))throw new Error("Merged-cell verification failed for worksheet " + names[index] + ".");
+      merged+=actualMerges.length;
+      Object.entries(sheet.validations||{}).forEach(([key,rule])=>{
+        const [r,c]=key.split(":").map(Number), expected=sanitizeXlsxValidation(rule);
+        const actual=sanitizeXlsxValidation(ws.getCell(r+1,c+1).dataValidation);
+        if(!expected||JSON.stringify(actual)!==JSON.stringify(expected)) throw new Error("Data validation verification failed at "+names[index]+"!"+cellAddress(r,c)+".");
+        validated++;
+      });
       merged+=actualMerges.length;
       sheet.cells.forEach((row, r) => row.forEach((value, c) => {
         const expected = String(value ?? ""), cell = ws.getCell(r + 1, c + 1);
@@ -521,7 +541,7 @@
         if (hasExportStyle(style)) styled++;
       }));
     });
-    return {checked, styled, bordered, merged};
+    return {checked, styled, bordered, merged, validated};
   };
   const buildXlsxBuffer = async sheets => {
     if (!sheets.length || sheets.length > MAX_XLSX_SHEETS) throw new Error("A workbook must contain 1 to " + MAX_XLSX_SHEETS + " worksheets.");
@@ -551,7 +571,15 @@
           cell.value = numericFormat && raw.trim() !== "" && Number.isFinite(numericValue) ? numericValue : raw;
         }
         applyExcelJsStyle(cell, style);
+        applyExcelJsStyle(cell, style);
       }));
+      Object.entries(sheet.validations||{}).forEach(([key,value])=>{
+        const parts=key.split(":").map(Number);
+        if(parts.length!==2||parts.some(n=>!Number.isInteger(n)||n<0||n>=MAX_XLSX_ROWS)) throw new Error("Worksheet contains an invalid data-validation cell address.");
+        const rule=sanitizeXlsxValidation(value);
+        if(!rule) throw new Error("Worksheet contains an unsupported data-validation rule.");
+        worksheet.getCell(parts[0]+1,parts[1]+1).dataValidation=rule;
+      });
       (Array.isArray(sheet.merges)?sheet.merges:[]).forEach(range=>{
         if(typeof range!=="string")throw new Error("Worksheet contains an invalid merged-cell range.");
         worksheet.mergeCells(range);
@@ -622,16 +650,18 @@
         totalCells += rowCount * colCount;
         if (totalCells > MAX_XLSX_CELLS) throw new Error("Workbook exceeds the " + MAX_XLSX_CELLS.toLocaleString() + " cell import limit.");
         const cells = Array.from({length:rowCount}, () => Array(colCount).fill(""));
-        const styles = {};
+        const styles = {}, validations = {};
         for (let r = 1; r <= rowCount; r++) {
           for (let c = 1; c <= colCount; c++) {
             const cell = worksheet.getCell(r, c);
             cells[r - 1][c - 1] = importedCellValue(cell);
             const style = importedStyle(cell);
             if (Object.keys(style).length) styles[(r - 1) + ":" + (c - 1)] = style;
+            const rule=sanitizeXlsxValidation(cell.dataValidation);
+            if(rule) validations[(r - 1) + ":" + (c - 1)] = rule;
           }
         }
-        return {name, cells, styles, merges:[...(worksheet.model.merges||[])]};
+        return {name, cells, styles, validations, merges:[...(worksheet.model.merges||[])]};
       });
       if (apply) {
         if (window.OpenCreativeSheets) window.OpenCreativeSheets.setWorkbook(imported);
@@ -722,6 +752,7 @@
     externalFirst.getCell("C3").value = "Sparse cell";
     externalFirst.getCell("D3").value = {formula:"1+2", result:3};
     externalFirst.getCell("C3").font = {bold:true};
+    externalFirst.getCell("G2").dataValidation = {type:"whole",operator:"between",allowBlank:true,formulae:[1,100],showErrorMessage:true,errorTitle:"Invalid value",error:"Enter a whole number from 1 to 100."};
     externalFirst.getCell("C3").numFmt = "dd/mm/yyyy";
     const externalSecond = externalWorkbook.addWorksheet("Second sheet");
     externalSecond.getCell("B2").value = 42;
@@ -740,6 +771,8 @@
     assert(externalParsed[0].styles["2:2"].bold === true && externalParsed[0].styles["2:2"].numberFormat === "date" &&
       externalParsed[1].cells[1][1] === "42" && externalParsed[1].styles["1:1"].background === "#FFCC00",
       "Independent XLSX fixture restores font, date, fill and numeric cell data.");
+    assert(externalParsed[0].validations["1:6"]?.type==="whole" && externalParsed[0].validations["1:6"]?.formulae[1]===100,
+      "Independent XLSX fixture imports supported cell data-validation rules.");
     const mergedBytes=await buildXlsxBuffer(externalParsed);
     const mergedReopened=new ExcelJS.Workbook();
     await mergedReopened.xlsx.load(mergedBytes.bytes);
