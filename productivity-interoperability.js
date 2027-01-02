@@ -641,7 +641,7 @@
       for (const address of Object.keys(model)) {
         if (typeof address !== "string") continue;
         for (const endpoint of address.split(":")) {
-          const match = /^\\$?([A-Z]{1,3})\\$?([1-9]\\d*)$/i.exec(endpoint.trim());
+          const match = /^\$?([A-Z]{1,3})\$?([1-9]\d*)$/i.exec(endpoint.trim());
           if (!match) continue;
           rowCount = Math.max(rowCount, Number(match[2]));
           colCount = Math.max(colCount, toColumnNumber(match[1]));
