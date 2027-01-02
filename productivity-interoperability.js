@@ -795,8 +795,9 @@
     assert(externalParsed[0].styles["2:2"].bold === true && externalParsed[0].styles["2:2"].numberFormat === "date" &&
       externalParsed[1].cells[1][1] === "42" && externalParsed[1].styles["1:1"].background === "#FFCC00",
       "Independent XLSX fixture restores font, date, fill and numeric cell data.");
-    assert(externalParsed[0].validations["1:6"]?.type==="whole" && externalParsed[0].validations["1:6"]?.formulae[1]===100,
-      "Independent XLSX fixture imports supported cell data-validation rules.");
+    assert(externalParsed[0].validations["1:6"]?.type==="whole" && externalParsed[0].validations["1:6"]?.formulae[1]===100 &&
+      externalParsed[0].cells.length>=2 && externalParsed[0].cells[1].length>=7,
+      "Independent XLSX fixture imports validation rules and retains otherwise-empty target cells in worksheet bounds.");
     const mergedBytes=await buildXlsxBuffer(externalParsed);
     assert(mergedBytes.verification.validated===1, "XLSX export writes and verifies supported data-validation rules.");
     const mergedReopened=new ExcelJS.Workbook();
