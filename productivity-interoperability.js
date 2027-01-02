@@ -625,6 +625,31 @@
     }
     return String(value ?? "");
   };
+  const worksheetImportBounds = worksheet => {
+    let rowCount = Math.max(1, worksheet.rowCount || 1);
+    let colCount = Math.max(1, worksheet.columnCount || 1);
+    // ExcelJS rowCount/columnCount are based on populated cells. A valid
+    // validation can target an otherwise empty cell, so include validation
+    // addresses when sizing the local worksheet model.
+    const model = worksheet.dataValidations && worksheet.dataValidations.model;
+    if (model && typeof model === "object" && !Array.isArray(model)) {
+      const toColumnNumber = letters => {
+        let value = 0;
+        for (const character of letters.toUpperCase()) value = value * 26 + character.charCodeAt(0) - 64;
+        return value;
+      };
+      for (const address of Object.keys(model)) {
+        if (typeof address !== "string") continue;
+        for (const endpoint of address.split(":")) {
+          const match = /^\\$?([A-Z]{1,3})\\$?([1-9]\\d*)$/i.exec(endpoint.trim());
+          if (!match) continue;
+          rowCount = Math.max(rowCount, Number(match[2]));
+          colCount = Math.max(colCount, toColumnNumber(match[1]));
+        }
+      }
+    }
+    return {rowCount, colCount};
+  };
   const importXlsx = async (file, apply = true) => {
     try {
       if (apply && !window.confirm("Importing this XLSX will replace the workbook currently open in Sheets. Export a backup first if you want to keep it. Continue?")) {
@@ -644,8 +669,7 @@
       const usedNames = new Set();
       const imported = worksheets.map((worksheet, index) => {
         const name = safeSheetName(worksheet.name, index, usedNames);
-        const rowCount = Math.max(1, worksheet.rowCount || 1);
-        const colCount = Math.max(1, worksheet.columnCount || 1);
+        const {rowCount, colCount} = worksheetImportBounds(worksheet);
         if (rowCount > MAX_XLSX_ROWS || colCount > MAX_XLSX_COLS) throw new Error("Worksheet '" + name + "' exceeds the supported import size of " + MAX_XLSX_ROWS + " rows by " + MAX_XLSX_COLS + " columns.");
         totalCells += rowCount * colCount;
         if (totalCells > MAX_XLSX_CELLS) throw new Error("Workbook exceeds the " + MAX_XLSX_CELLS.toLocaleString() + " cell import limit.");
